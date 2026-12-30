@@ -1,0 +1,42 @@
+\section{Discussion}
+\label{sec:discussion}
+The draft in Figure~\ref{fig:rule} allows two readings. The revision commits to one. A useful verifier could ask the same question of each passage separately. Does it explicitly report a significant association? For the odds ratio in Table~\ref{tab:qual_cases}, which models does the estimate describe? A change in the answer would tell an editor where to look, even if every number matched.
+
+\paragraph{Where does verification help?}
+Scope errors show the largest gap. Both judges flagged them in 51 rewrites under the edit-seeking policy and two under full verification (Table~\ref{tab:error_taxonomy}). Ranking and fallback also differ, so we cannot isolate the critic's role. Against direct polishing, the 95\% interval for the faithfulness difference spans $-0.8$ to $+9.2$ points (Table~\ref{tab:per_rater_paired}).
+
+\paragraph{When should an editor leave a sentence alone?}
+Direct polishing led on prose alone. Checking the claims narrowed the gap (Figure~\ref{fig:gap}a). An editor could first identify a specific problem, then compare each proposed fix with the original. Our paragraph ratings motivate this test but cannot tell us which individual sentence needed revision.
+
+Mean edit rates can hide these choices. Full and MaxH change similar amounts of text, yet Full keeps 115 source units and MaxH keeps 13.
+
+\paragraph{Separating generation from selection.}
+The repetition in the curve descriptions emerges across sentences. Did the generator offer a better alternative? Answering that question requires rating discarded candidates in context. If better prose routinely loses to a larger edit, the ranking rule deserves scrutiny. If no such candidate appears, selection alone cannot help.
+
+\section{Conclusion}
+\label{sec:conclusion}
+A rewrite can keep every number and still change what a reader can infer. The two judges rated substantially more rewrites faithful under full verification than under the edit-seeking policy without a critic. Whether full verification also improves faithfulness over direct polishing remains uncertain.
+
+Direct polishing produced more rewrites that both judges rated faithful and ready for verbatim use. The advantage held both for drafts that initially needed editing and for those the judges had already rated ready. Of the 25 initially ready drafts that fell short after full verification, 21 still passed both faithfulness checks. Evaluating the prose before and after revision reveals a cost that a faithfulness check alone would miss.
+
+\FloatBarrier
+\section*{Limitations}
+\paragraph{Literal agreement.}
+Our post hoc test extracts strings, including digits in citations and software versions. It can count a formatting change as a mismatch or miss a change in units written as words. The sequence test permits exchanges of repeated values. Neither equality nor a model verdict establishes scientific correctness.
+
+\paragraph{What the ratings support.}
+The authors reviewed and confirmed every rating in both waves without changing any scores. This review provided no independent expert ratings against which to assess biases the two Gemini judges may share. Whether domain experts would use the passages as written remains an open question. The evaluation checks claims against the input, which can itself be wrong. The post hoc gain and loss counts depend on a strict score threshold. A change of one point from one judge can move a draft across it. Independent specialists should assess the same pairs and record the edits they would actually make.
+
+\paragraph{Comparisons across waves.}
+The same two judges reached different decisions on some identical texts across waves. Of 27 repeated pairs, five passed both faithfulness checks only in Wave~2. Judge~B flagged ten fewer pairs for major defects and ten fewer for any new defect in Wave~2 (exact $p=.002$ for each). The mix of texts also changed. Of 342 standalone items in Wave~2, 237 were new MaxH outputs and only nine were DP anchors. We cannot tell what caused the shifts in scoring or how much they affected comparisons across waves. Rating Full and Stage~1+3 together on the 57 drafts where they differ would test whether the F\&Pub.\ gap persists.
+
+\paragraph{Mechanisms and cost.}
+The critic policy combines filtering, retries, tie-breaking and fallback. Direct polishing uses a different generation procedure and budget. Neither comparison isolates the effect of read-only access. A later experiment changes input cleanup, checkpoint and prompts together (Appendix~\ref{app:versions}), preventing attribution to any single change.
+
+\paragraph{Coverage.}
+The synthetic development set includes only three causal overclaims and no hedging errors among 750 negatives. Natural-candidate labels come from the critic. Independent sentence annotations would help separate critic errors from filter errors. Detector calibration uses arXiv alone, while the test set includes EuropePMC. The reported thresholds need not transfer across archives.
+
+\section*{Ethics Statement}
+Scientific edits require author review, especially where a change could turn a criterion into a finding. A detector flag alone cannot establish academic misconduct. We use publicly archived manuscripts from before November 2022. Sending confidential drafts to a remote service would require explicit permission and appropriate retention safeguards.
+
+We retain the decisions and ratings needed to recompute the reported comparisons. Text redistribution remains subject to the original licenses. Because stylistic rewriting can conceal machine assistance, we withhold the generator weights and training-pair synthesis scripts. This limits independent regeneration, as do changes in commercial APIs.

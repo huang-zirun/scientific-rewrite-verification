@@ -1,0 +1,7 @@
+{
+  "deepseek_api_key": "YOUR_DEEPSEEK_API_KEY",
+  "deepseek_base_url": "https://api.deepseek.com",
+  "openai_api_key": "YOUR_OPENAI_API_KEY",
+  "openai_base_url": "https://api.openai.com/v1",
+  "notes": "Copy to config.json (gitignored) or configure via environment variables. Never commit real keys."
+}

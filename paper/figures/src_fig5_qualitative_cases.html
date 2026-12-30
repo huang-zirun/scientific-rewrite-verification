@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Figure 5: Qualitative Rewrites and Failure Cases</title>
+<style>
+  @page {
+    size: 6.30in 4.65in;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html, body {
+    width: 6.30in;
+    height: 4.65in;
+    background: #ffffff;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #000000;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    overflow: hidden;
+  }
+  .grid {
+    width: 6.30in;
+    height: 4.65in;
+    padding: 1.5pt 1pt;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 6.5pt;
+  }
+  .card {
+    border: 0.85pt solid #000000;
+    border-radius: 2.5pt;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  .card-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5pt;
+    height: 20pt;
+    padding: 0 6pt;
+    border-bottom: 0.8pt solid #000000;
+    flex-shrink: 0;
+  }
+  .hdr-pass { background: #e8f5ee; }
+  .hdr-fail { background: #fdeeee; }
+  .hdr-note { background: #edf4fc; }
+
+  .card-title {
+    font-size: 7.7pt;
+    font-weight: 700;
+    color: #000000;
+    white-space: nowrap;
+  }
+  .card-tag {
+    font-size: 6.8pt;
+    font-weight: 600;
+    padding: 1.5pt 4.2pt;
+    border-radius: 1.8pt;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .tag-pass { background: #137333; color: #ffffff; }
+  .tag-fail { background: #c62828; color: #ffffff; }
+  .tag-note { background: #1b76d2; color: #ffffff; }
+
+  .card-body {
+    flex: 1;
+    padding: 5pt 6pt;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4pt;
+    font-size: 7.45pt;
+    line-height: 1.28;
+    color: #000000;
+  }
+  .block {
+    background: #f8f9fb;
+    border-left: 2pt solid #52606d;
+    padding: 3pt 5pt;
+    border-radius: 0 1.5pt 1.5pt 0;
+  }
+  .block.bad {
+    background: #fef5f5;
+    border-left-color: #c62828;
+  }
+  .block.good {
+    background: #f1faf4;
+    border-left-color: #137333;
+  }
+  .block.info {
+    background: #f3f7fc;
+    border-left-color: #1b76d2;
+  }
+  .lbl { font-weight: 700; color: #000000; }
+  .lbl-bad { font-weight: 700; color: #a61b1b; }
+  .lbl-good { font-weight: 700; color: #0e5c2c; }
+  .lbl-info { font-weight: 700; color: #125194; }
+
+  .hl-err {
+    background: #fde2e2;
+    color: #a61b1b;
+    font-weight: 600;
+    padding: 0.2pt 1.4pt;
+    border-radius: 1.2pt;
+  }
+  .hl-ok {
+    background: #d9f2e3;
+    color: #0e5c2c;
+    font-weight: 600;
+    padding: 0.2pt 1.4pt;
+    border-radius: 1.2pt;
+  }
+  .hl-src {
+    background: #dbeafe;
+    color: #0f3d7a;
+    font-weight: 600;
+    padding: 0.2pt 1.4pt;
+    border-radius: 1.2pt;
+  }
+  .mono {
+    font-family: "Menlo", "Consolas", monospace;
+    font-size: 6.9pt;
+    background: #e5edf8;
+    color: #0f3d7a;
+    padding: 0.2pt 1.6pt;
+    border-radius: 1.2pt;
+  }
+  .footnote {
+    font-size: 7.0pt;
+    color: #333333;
+    line-height: 1.24;
+  }
+</style>
+</head>
+<body>
+<div class="grid">
+  <!-- Card (a): Success vs Official HIP sign corruption -->
+  <div class="card">
+    <div class="card-hdr hdr-pass">
+      <span class="card-title">(a) Exponent Sign Conservation (Econ.)</span>
+      <span class="card-tag tag-pass">Success</span>
+    </div>
+    <div class="card-body">
+      <div class="block">
+        <span class="lbl">Source.</span> “…the <span class="hl-src">Spearman rank</span> correlation coefficient is 0.51 (P-value = 1.07 × <span class="hl-src">10<sup>−13</sup></span>, t-test), indicating that while GDP captures a substantial share…”
+      </div>
+      <div class="block bad">
+        <span class="lbl-bad">Official HIP (R3) [Fail].</span> “…(<span class="hl-err">correlation coefficient</span> = 0.51, P-value = 1.07 × <span class="hl-err">10<sup>13</sup></span>, t-test)…” <span class="footnote">(Drops minus sign by 26 orders of magnitude and omits “Spearman rank”.)</span>
+      </div>
+      <div class="block good">
+        <span class="lbl-good">Ours (Full) [Pass].</span> “The correlation between them is significant but imperfect: the <span class="hl-ok">Spearman rank</span> correlation coefficient is 0.51 (P-value = 1.07 × <span class="hl-ok">10<sup>−13</sup></span>, t-test), showing that GDP captures…”
+      </div>
+    </div>
+  </div>
+
+  <!-- Card (b): Success - Stage 3 blocks hallucinated lab procedure -->
+  <div class="card">
+    <div class="card-hdr hdr-pass">
+      <span class="card-title">(b) Critic Blocks Hallucination (Biomed.)</span>
+      <span class="card-tag tag-pass">Success</span>
+    </div>
+    <div class="card-body">
+      <div class="block">
+        <span class="lbl">Source.</span> “Following this 24 h period, <span class="hl-src">supernatant was extracted from all samples</span> and diluted to concentrations of 0; 0.01; 0.1; and 1 wt/vol.”
+      </div>
+      <div class="block bad">
+        <span class="lbl-bad">Ours without Critic [Fail].</span> “After 24 h, <span class="hl-err">all samples were centrifuged</span> and the supernatant was extracted and diluted to 0; 0.01; 0.1; and 1 wt/vol.” <span class="footnote">(Passes rules and entailment yet invents centrifugation.)</span>
+      </div>
+      <div class="block good">
+        <span class="lbl-good">Ours (Full) [Pass].</span> “After 24 h, <span class="hl-ok">supernatant was harvested from all the samples</span> and diluted to the concentrations of 0; 0.01; 0.1; and 1 wt/vol.” <span class="footnote">(Stage 3 rejects hallucination without editing.)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card (c): Residual faithfulness failures (2 of 36 in blind audit) -->
+  <div class="card">
+    <div class="card-hdr hdr-fail">
+      <span class="card-title">(c) Residual Faithfulness Errors (2 of 36)</span>
+      <span class="card-tag tag-fail">Failure Cases</span>
+    </div>
+    <div class="card-body">
+      <div class="block bad">
+        <span class="lbl-bad">Case 1 Scope Shift [Scope] (Econ.)</span><br>
+        <span class="lbl">Src.</span> “…pronounced in the left-tail <span class="hl-src">exclusively at the first lag</span>…”<br>
+        <span class="lbl-bad">Ours.</span> “…large <span class="hl-err">only in the left-tail at the first lag</span>…” <span class="footnote">(Shifts adverb scope from lag horizon to tail side.)</span>
+      </div>
+      <div class="block bad">
+        <span class="lbl-bad">Case 2 Attribution and Claim [Cause, Add] (Econ.)</span><br>
+        <span class="lbl">Src.</span> “…confirms that <span class="hl-src">greater brand importance generated by external stakeholders</span> leads to higher firm revenues… showing significant coefficients of 0.696…”<br>
+        <span class="lbl-bad">Ours.</span> “…confirms that <span class="hl-err">external stakeholders generate higher brand importance</span>… coefficients are <span class="hl-err">now significant at 0.696</span>…”
+      </div>
+    </div>
+  </div>
+
+  <!-- Card (d): Inherited arXiv source markup (8 of 16 verified markup flags) -->
+  <div class="card">
+    <div class="card-hdr hdr-note">
+      <span class="card-title">(d) Markup (8 of 16 Faithful Unusable)</span>
+      <span class="card-tag tag-note">Artifact</span>
+    </div>
+    <div class="card-body">
+      <div class="block info">
+        <span class="lbl-info">CS Example (Factually Faithful)</span><br>
+        <span class="lbl">Ours.</span> “In PGD, with <span class="mono">{epsilon}</span>=0.3… Experiment E uses L2 regularization with strength <span class="mono">5e-{3}</span>, while the other experiments use strength <span class="mono">5e-{5}</span>.”
+      </div>
+      <div class="block info">
+        <span class="lbl-info">Economics Example (Factually Faithful)</span><br>
+        <span class="lbl">Ours.</span> “…a slight tendency to change the skew direction appears for a very high risk premium<span class="mono">[^8]</span>.”
+      </div>
+      <div class="footnote">
+        <b>Takeaway.</b> Stage 1 forbids dropping source symbols, preserving raw arXiv tokens (<span class="mono">[^8]</span>, <span class="mono">{epsilon}</span>, <span class="mono">~eq</span>, BibTeX keys) verbatim. Reclassifying these 8 markup cases among the 16 faithful but unusable outputs (18 unusable of 36 total) gives <b>72.2% (26 of 36, Ours only)</b>, while 8 others reflect prose defects.
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

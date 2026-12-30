@@ -1,0 +1,25 @@
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/fig2_three_tier_pipeline.pdf}
+\caption{Only the generator supplies new words. Rules check surface anchors, entailment compares the sentences in both directions, and a critic assesses candidates and then checks paragraph coherence. The return path restores a source unit when no suitable revision survives (7.9\% of units across stages).}
+\label{fig:pipeline}
+\end{figure*}
+
+\section{Problem Formulation}
+\label{sec:invariants}
+\subsection{Quantitative Claim Preservation}
+A quantitative claim links a value to an entity, comparison, and interpretation. Let $x=(s_1,\ldots,s_M)$ be a paragraph divided into sentence units and $\hat y$ its revision. We define faithfulness as preserving the claims in $x$, including the relationships that give each value its meaning.
+
+Suppose a paper reports an estimated change of $-5\%$ for a treated subgroup relative to controls. Three checks concern the estimate itself. A rewrite must preserve (1) its magnitude and unit, (2) its algebraic sign, and (3) its binding to the treated subgroup. The first two can often be checked locally. The third requires knowing which group the estimate describes.
+
+Three further checks concern the argument. We check (4) the direction of comparison and (5) the scope and causal force of the statement, including qualifications and modality. We also track (6) references to supporting tables, equations, or citations. A sentence can preserve $-5\%$ while recasting an association as a treatment effect. We link these six properties to the ten error labels used in evaluation (Table~\ref{tab:relations}). Rules can locate a sign or citation. Determining which claim it belongs to requires reading the surrounding text.
+
+\subsection{Numerical Agreement and Edit Rate}
+We measure numerical agreement at two levels. First, we extract numerical expressions with a fixed pattern and compare multisets, retaining repeated occurrences. We then require identical sequences, which also rules out reordering distinct values. We apply both checks after generation. A value can occupy the same position in both sequences even if the rewrite assigns it to a different group.
+
+A faithful rewrite can be a near copy. To measure how much wording changes, we lowercase both texts, replace spans such as numbers and statistical comparisons with \texttt{@} and split on whitespace. For the resulting token sequences $\tilde{x}$ and $\tilde{y}$, we compute
+\begin{equation}
+\label{eq:edit_rate}
+R(x, y) = 1 - \frac{2\,L(\tilde{x}, \tilde{y})}{|\tilde{x}| + |\tilde{y}|}.
+\end{equation}
+Here $L$ counts tokens in the matching blocks found by Python's \texttt{SequenceMatcher}. We pass the source first and keep the default \texttt{autojunk} setting. Moving a clause can raise $R$ even when every word survives.

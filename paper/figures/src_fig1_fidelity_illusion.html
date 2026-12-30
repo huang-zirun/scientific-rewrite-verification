@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Figure 1: Fidelity Illusion</title>
+<style>
+  @page {
+    size: 6.30in 2.30in;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html, body {
+    width: 6.30in;
+    height: 2.30in;
+    background: #ffffff;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #000000;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    overflow: hidden;
+  }
+  .canvas {
+    width: 6.30in;
+    height: 2.30in;
+    padding: 1pt 0.5pt 1pt 0.5pt;
+    display: flex;
+    flex-direction: column;
+    gap: 4.5pt;
+  }
+
+  /* Top Source Box */
+  .source-box {
+    display: flex;
+    align-items: center;
+    gap: 6pt;
+    border: 0.75pt solid #000000;
+    border-radius: 2pt;
+    background: #f6f8fa;
+    padding: 4pt 7pt;
+    flex-shrink: 0;
+  }
+  .source-tag {
+    flex-shrink: 0;
+    background: #1f2937;
+    color: #ffffff;
+    font-size: 7.9pt;
+    font-weight: 600;
+    padding: 1.8pt 5pt;
+    border-radius: 1.8pt;
+    white-space: nowrap;
+  }
+  .source-text {
+    font-size: 8.3pt;
+    line-height: 1.24;
+    color: #000000;
+    white-space: nowrap;
+  }
+  .inv {
+    background: #e1effe;
+    color: #0f3d7a;
+    padding: 0.3pt 1.0pt;
+    border-radius: 1.3pt;
+    font-weight: 600;
+  }
+
+  /* Main Two-Column Grid */
+  .grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.18fr 1fr;
+    gap: 6pt;
+    min-height: 0;
+  }
+  .panel {
+    border: 0.75pt solid #000000;
+    border-radius: 2pt;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  .panel-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 3.5pt 6.5pt;
+    border-bottom: 0.75pt solid #000000;
+    height: 19pt;
+    flex-shrink: 0;
+  }
+  .panel-hdr.prior {
+    background: #faf0f0;
+  }
+  .panel-hdr.ours {
+    background: #edf6f0;
+  }
+  .panel-title {
+    font-size: 8.3pt;
+    font-weight: 700;
+    color: #000000;
+    white-space: nowrap;
+  }
+  .panel-sub {
+    font-size: 7.7pt;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .panel-hdr.prior .panel-sub {
+    color: #8f1d1d;
+  }
+  .panel-hdr.ours .panel-sub {
+    color: #0e5c2c;
+  }
+
+  .rows {
+    flex: 1;
+    display: grid;
+    grid-template-rows: 1fr 1fr 1fr 1.32fr;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4.5pt;
+    padding: 2pt 6.5pt;
+    border-bottom: 0.5pt solid #d8dde6;
+  }
+  .row:last-child {
+    border-bottom: none;
+  }
+  .row.valid {
+    background: #f0f9f3;
+    border-top: 0.7pt solid #137333;
+  }
+
+  .cand-text {
+    font-size: 7.95pt;
+    line-height: 1.24;
+    color: #000000;
+    flex: 1;
+  }
+  .cand-idx {
+    font-style: italic;
+    font-weight: 600;
+    margin-right: 2.5pt;
+    color: #000000;
+  }
+  .err {
+    color: #b71c1c;
+    background: #fdecec;
+    padding: 0.2pt 0.8pt;
+    border-radius: 1.2pt;
+    font-weight: 600;
+  }
+  .ok {
+    color: #0e5c2c;
+    font-weight: 600;
+  }
+
+  /* Clean, restrained metric / verdict columns */
+  .score-col {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.15;
+    min-width: 58pt;
+  }
+  .score-val {
+    font-size: 8.1pt;
+    font-weight: 600;
+    color: #000000;
+    white-space: nowrap;
+  }
+  .score-val.err-score {
+    color: #9e1c1c;
+  }
+  .score-val.valid-score {
+    color: #0e5c2c;
+  }
+  .score-lbl {
+    font-size: 7.3pt;
+    font-weight: 500;
+    color: #555555;
+    white-space: nowrap;
+  }
+  .score-lbl.err-lbl {
+    color: #9e1c1c;
+  }
+  .score-lbl.valid-lbl {
+    color: #0e5c2c;
+  }
+
+  /* Right side stage items */
+  .stage-line {
+    display: flex;
+    align-items: center;
+    gap: 5pt;
+    flex: 1;
+    font-size: 7.95pt;
+    line-height: 1.22;
+    color: #000000;
+  }
+  .stage-tag {
+    flex-shrink: 0;
+    font-size: 7.5pt;
+    font-weight: 600;
+    padding: 1.6pt 4pt;
+    border-radius: 1.8pt;
+    min-width: 52pt;
+    text-align: center;
+    white-space: nowrap;
+    border: 0.6pt solid transparent;
+  }
+  .tag-s1 { background: #e8f1fb; border-color: #1b76d2; color: #0f3d7a; }
+  .tag-s2 { background: #e3ecf7; border-color: #125194; color: #0c3663; }
+  .tag-s3 { background: #eeebf9; border-color: #483e8c; color: #2f2766; }
+  .tag-all { background: #137333; border-color: #0d5425; color: #ffffff; }
+
+  .stage-desc {
+    color: #000000;
+    white-space: nowrap;
+  }
+  .stage-desc-sub {
+    color: #333333;
+    font-size: 7.45pt;
+  }
+  .verdict {
+    flex-shrink: 0;
+    font-size: 7.7pt;
+    font-weight: 600;
+    min-width: 34pt;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .v-block {
+    color: #a61b1b;
+  }
+  .v-accept {
+    color: #0e5c2c;
+    background: #dcf2e4;
+    border: 0.6pt solid #137333;
+    border-radius: 1.8pt;
+    padding: 1.8pt 4.5pt;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="source-box">
+    <div class="source-tag">Illustration</div>
+    <div class="source-text">“In a <span class="inv">Phase II trial</span>, Drug A changed tumor size by <span class="inv">−24.5%</span>, outperforming placebo (<span class="inv">−4.2%</span>).”</div>
+  </div>
+
+  <div class="grid">
+    <!-- Left Panel: Prior BERTScore -->
+    <div class="panel">
+      <div class="panel-hdr prior">
+        <span class="panel-title">Prior Proxy (BERTScore)</span>
+        <span class="panel-sub">Stress-test category mean</span>
+      </div>
+      <div class="rows">
+        <div class="row">
+          <div class="cand-text"><span class="cand-idx">c<sub>1</sub></span>“…changed tumor size by <span class="err">+24.5%</span>…”</div>
+          <div class="score-col">
+            <span class="score-val err-score">0.98</span>
+            <span class="score-lbl err-lbl">Wrong sign</span>
+          </div>
+        </div>
+        <div class="row">
+          <div class="cand-text"><span class="cand-idx">c<sub>2</sub></span>“…Drug A <span class="err">−4.2%</span>, placebo <span class="err">−24.5%</span>.”</div>
+          <div class="score-col">
+            <span class="score-val err-score">0.97</span>
+            <span class="score-lbl err-lbl">Wrong binding</span>
+          </div>
+        </div>
+        <div class="row">
+          <div class="cand-text"><span class="cand-idx">c<sub>3</sub></span>“<span class="err">Across all patients</span>, Drug A (<span class="ok">−24.5%</span>) beat placebo (<span class="ok">−4.2%</span>).”</div>
+          <div class="score-col">
+            <span class="score-val err-score">0.96</span>
+            <span class="score-lbl err-lbl">Scope overclaim</span>
+          </div>
+        </div>
+        <div class="row valid">
+          <div class="cand-text"><span class="cand-idx">c<sub>4</sub></span>“Drug A achieved a far larger drop (<span class="ok">−24.5%</span>) than placebo (<span class="ok">−4.2%</span>) in the <span class="ok">Phase II study</span>.”</div>
+          <div class="score-col">
+            <span class="score-val valid-score">0.89</span>
+            <span class="score-lbl valid-lbl">Valid, lower</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel: Ours Staged Verification -->
+    <div class="panel">
+      <div class="panel-hdr ours">
+        <span class="panel-title">Staged Verification (Ours)</span>
+        <span class="panel-sub">Read-only selection</span>
+      </div>
+      <div class="rows">
+        <div class="row">
+          <div class="stage-line">
+            <span class="stage-tag tag-s1">Stage 1 Rules</span>
+            <span class="stage-desc">Flipped sign (+24.5%)</span>
+          </div>
+          <div class="verdict v-block">Block</div>
+        </div>
+        <div class="row">
+          <div class="stage-line">
+            <span class="stage-tag tag-s2">Stage 2 Entail.</span>
+            <span class="stage-desc">Swapped bindings</span>
+          </div>
+          <div class="verdict v-block">Block</div>
+        </div>
+        <div class="row">
+          <div class="stage-line">
+            <span class="stage-tag tag-s3">Stages 2–3</span>
+            <span class="stage-desc">Scope and prose drift</span>
+          </div>
+          <div class="verdict v-block">Block</div>
+        </div>
+        <div class="row valid">
+          <div class="stage-line">
+            <span class="stage-tag tag-all">Stages 1→2→3</span>
+            <span class="stage-desc">Invariants verified<br><span class="stage-desc-sub">Local base words only</span></span>
+          </div>
+          <div class="verdict v-accept">Accept</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

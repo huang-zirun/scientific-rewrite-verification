@@ -1,0 +1,854 @@
+\section{Numerical Matching and Decoding}
+\label{app:tier1}
+
+\paragraph{Literal matching protocol.}
+We remove 36 repeated anchors from the first comparative wave, leaving one source--rewrite pair for each of three policies on each of 240 papers. We extract runs of ASCII digits, allowing grouped thousands, decimal fractions, scientific exponents, an adjacent sign, leading comparison operators with horizontal whitespace, and an attached percent sign. We preserve the matched spelling. For each pair, we compare sorted lists with duplicates retained, then compare the lists in reading order. All sources contain at least one match.
+
+\begin{table}[!ht]
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Policy & Any order & In order & Both reject\\
+\midrule
+WoC & 128 of 233 & 67 of 125 & 52\\
+DP & 25 of 233 & 20 of 183 & 12\\
+Full & 15 of 236 & 8 of 140 & 5\\
+\bottomrule
+\end{tabular*}
+\caption{Rewrites lacking joint faithfulness among literal matches in Wave~1. The final column counts ordered matches rejected by both judges.}
+\label{tab:literal}
+\end{table}
+
+\paragraph{Interpreting the judgments.}
+Table~\ref{tab:relations} maps the six properties of a quantitative claim to the error labels. A single edit can affect several properties. Table~\ref{tab:five} illustrates how the judges applied the rubric when the numbers stayed fixed. They agreed that five paragraphs changed the meaning of the source and differed on the severity of two changes.
+
+\begin{table*}[!ht]
+\centering\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Property & Related labels & What the verification stages can examine \\
+\midrule
+Magnitude and unit & E1 Number & Rules compare values and units after normalization.\\
+Algebraic sign & E2 Sign & Rules check the sign attached to a value.\\
+Binding & E3 Binding & Entailment and the critic can compare referents.\\
+Comparison direction & E4 Direction & The critic can check group order beyond lexical cues.\\
+Scope and force & E5 Scope, E6 Cause, E10 Hedge & Entailment can test whether a qualification survives.\\
+References & E7 Citation & Rules track locators. The critic can check their use.\\
+\bottomrule
+\end{tabular*}
+\caption{How the six claim properties relate to verification and evaluation. Additions (E8) and omissions (E9) can affect any row. Judges assign error labels after the system selects a revision.}
+\label{tab:relations}
+\end{table*}
+
+\begin{table*}[!ht]
+\centering\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcc@{}}
+\toprule
+Draft & Judges' interpretation & Judge A & Judge B \\
+\midrule
+Biomedicine 0122 & The rewrite reports an association where the judges read a rule. & Hard & Hard \\
+Computing 0079 & Evaluated widths become networks of all sizes. & Nuance & Hard \\
+Economics 0006 & Anemia prevalence measures welfare instead of food utilization. & Nuance & Hard \\
+Computing 0073 & The authors' proposed explanation becomes a categorical cause. & Nuance & Nuance \\
+Economics 0005 & The evidence \emph{suggests} a conclusion it previously \emph{indicated}. & Nuance & Nuance \\
+\bottomrule
+\end{tabular*}
+\caption{The five rewrites both judges rejected among 140 ordered matches under Full. Severity reflects each model's assessment of the full paragraph. Table~\ref{tab:qual_cases} gives the original wording for the first example.}
+\label{tab:five}
+\end{table*}
+
+\paragraph{Generation-time rules.}
+
+We implement the rules with Python regular expressions and string normalization. We tested them on 15 cases covering valid restructurings and targeted corruptions in economics, computer science, and biomedicine.
+Tested corruptions include omitted minus signs ($-0.042^{***}$ to $0.042^{***}$), altered significance stars (\texttt{***} to \texttt{**}), altered column locators, altered citation years, omitted subgroup scope markers, escalating correlational verbs to causal ones, inverted directional adjectives, altered scientific exponents ($10^{-4}$ to $10^{-3}$), omitted experimental qualifiers, altered bracketed citations (\texttt{[12, 15]} to \texttt{[12, 16]}), replaced placebo controls, and weakened null findings.
+
+Prior to numerical token extraction, Unicode minus characters preceding digits are normalized, and citation plus table or figure spans are masked so publication years and locator indices stay separate from empirical estimates.
+Protected lexicons cover scope and control markers (\emph{non-}, \emph{untreated}, \emph{unconditional}, \emph{unsupervised}, \emph{zero-shot}, \emph{placebo}, \emph{insignificant}, \emph{excluding}, \emph{no evidence}), directional stems (\emph{positive}, \emph{increase}, \emph{raise}, \emph{boost} vs.\ \emph{negative}, \emph{decrease}, \emph{reduce}, \emph{decline}, \emph{drop} with 0--2 word negation-prefix guards), causal vs.\ correlational verbs (\emph{associated}, \emph{correlated}, \emph{linked with} vs.\ \emph{cause}, \emph{drive}, \emph{lead to}, \emph{induce}, \emph{trigger}), and 13 stock-phrase filters (e.g., \emph{delve into}, \emph{pivotal}, \emph{tapestry}, \emph{it is worth noting that}).
+For candidate gating $I_{\text{cand}}(s_m, c){=}1$, each candidate must additionally satisfy a word-count ratio within $[0.70, 1.32]$ relative to $s_m$, achieve a masked edit rate $R(s_m, c){\ge}R_{\min}$ with $R_{\min}{=}0.08$, and introduce zero raw LaTeX escapes absent from $s_m$ while conserving existing source markup tokens.
+When Stage~3 is omitted (\texttt{Without critic}), survivors in $\mathcal{V}_{1,2}(s_m)$ are ranked by $R(s_m, c) + \lambda H(s_m, c)$ with $\lambda{=}0.15$.
+
+During decoding, each unit samples $K{=}4$ initial candidates at temperatures $\{0.35, 0.60, 0.75, 0.88\}$ with nucleus probability 0.92.
+Staged conditional retries draw $K_r{=}3$ samples per triggered stage with top-$p$ 0.90 across three conditions.
+First, Stage~1 augments any unit with fewer than 2 $I_{\text{cand}}$-passing candidates at $\{0.25, 0.50, 0.68\}$, triggering on 60 of 1,459 (4.1\%) units.
+Second, Stages~1--2 run a targeted retry when zero candidates survive Stages~1--2, using $\{0.18, 0.30, 0.45\}$ after Stage~1 emptiness or $\{0.42, 0.52, 0.62\}$ after Stage~2 rejection (17 of 1,459 or 1.2\%).
+Third, Stage~3a resamples locally at $\{0.25, 0.40, 0.55\}$ when zero survivors pass the critic or Stages~1--2 leave an empty pool (143 of 1,459 units or 9.8\%, comprising 130 non-empty pools rejected by Stage~3a plus 13 units empty after Stages~1--2, of which 118 units yield at least one candidate passing Stages~1--2 and trigger a remote Stage~3a retry call, while the remaining 25 yield zero passing retry candidates locally).
+Overall, 12.4\% of units trigger at least one retry, generating 4--13 candidates per unit (mean 4.45) with 13 units triggering all three stages.
+
+\section{Entailment on Development Pairs and Generated Candidates}
+\label{app:verifier_training}
+
+At a threshold of 0.50, the adapted verifier accepts 98.8\% of 749 valid revisions and rejects 98.7\% of 750 corruptions on the unidirectional validation task (Tables~\ref{tab:verifier_conv} and~\ref{tab:dev_cross}).
+The classifier initializes from MiniCheck-DeBERTa-v3-Large, freezing token embeddings and layers 0--15 while updating layers 16--23, relative attention layer norms, pooler, and classification head (102.4M trainable parameters).
+Training runs for 2 epochs with AdamW using differential learning rates ($1.5 \times 10^{-5}$ backbone, $4 \times 10^{-5}$ head), effective batch size 32 (batch 16 $\times$ grad\_accum 2), label smoothing 0.02, and max length 240 under cross-entropy loss (Eq.~\ref{eq:ent_loss}).
+Separately, on the bidirectional threshold-calibration split (850 positive and 630 hard negative pairs under $\min(p_{\text{fwd}}, p_{\text{bwd}}) \ge 0.50$), the selected Step~788 checkpoint passes 98.4\% of valid development rewrites with 1.3\% hard-negative leakage.
+\paragraph{Generated candidates.}
+In the Stage~1+3 ablation, the critic evaluated all 4,962 candidates that passed Stage~1 without seeing the entailment decisions. We use these judgments to examine which candidates Stage~2 filters out (Table~\ref{tab:s2_natural_md}).
+Across all 4,962 Stage~1 natural survivors, continuous $\min(p_{\text{fwd}}, p_{\text{bwd}})$ yields 0.638 AUROC for Stage~3a unfaithfulness (exact bounds $[0.6377, 0.6382]$ accounting for uncached intra-rejected ordering among the 104 candidates below 0.50, and 0.592 with bounds $[0.5923, 0.5926]$ for joint unapproval). Within the 4,858 Stage~2-passed candidates, AUROC is 0.628 for unfaithfulness (0.625 for harmonic $H$, 0.583 for joint unapproval, vs.\ 0.559 for edit rate $R$ alone), with unfaithful survivors saturated at median 0.9902 (mean 0.9835) versus 0.9905 (mean 0.9890) for faithful ones.
+Sweeping $\tau_{\text{ent}}$ across 0.50, 0.80, 0.90, 0.95, 0.98, 0.985, and 0.99 yields unfaithful recall of 4.3\%, 5.4\%, 6.6\%, 7.8\%, 11.4\%, 14.5\%, and 43.4\% alongside faithful false-rejection rates of 1.0\%, 1.2\%, 1.5\%, 1.6\%, 3.0\%, 3.9\%, and 24.5\% (Figure~\ref{fig:tradeoff}).
+\paragraph{Selection with a fixed candidate pool.}
+Table~\ref{tab:conservative_selectors} compares four selectors that use no critic calls. All draw from the same 1,446 nonempty pools after Stages~1 and~2 and retain the same 13 source units with no survivors.
+Within the 1,316 initially Stage~3a-approved pools of Full, 883 units (67.1\%) contain at least two approved candidates. Switching tie-breaking from $\arg\max R$ (mean approved-unit $R$ 40.8\%, multi-candidate 44.1\%, $H$ 0.9894) to $\arg\min R$ switches 832 units (63.2\%) and cuts mean $R$ to 31.2\% (multi-candidate 29.7\%, $H$ 0.9894), while $\arg\max H$ switches 450 units (34.2\%, mean $R$ 36.3\%, $H$ 0.9899).
+Relative to the pretrained MiniCheck baseline (331 of 1,459 fallback units, 22.69\%, mean $R$ 32.07\%, run on the same Stage~1 candidate pool with Stage~1 retry when fewer than two candidates pass Stage~1), replacing only Stage~2 with our adapted DeBERTa-v3-Large on the identical candidate pool (zero newly generated tokens) cuts fallback to 17 of 1,459 units (1.17\%, mean $R$ 45.71\%), and adding targeted Stage~1--2 retry ($K_r{=}3$ at $\{0.18, 0.30, 0.45\}$ for Stage~1 failures or $\{0.42, 0.52, 0.62\}$ for Stage~2 failures) reduces fallback further to 13 of 1,459 units (0.89\%, mean $R$ 45.78\%).
+At the paragraph level, Full and $\arg\max H$ have comparable mean edit rates (35.2\% vs.\ 36.3\%) rather than item-level matching (paired difference $R_{\text{Full}} - R_{\max H}$ has mean $-1.03$ points, SD $8.61$, median $+0.15$, IQR $[-5.53, +3.89]$, with 133 of 240 within $\pm5$ points and 187 of 240 within $\pm10$ points, $r{=}0.654$).
+Table~\ref{tab:maxh_crosstab} compares sentence and paragraph judgments for MaxH by paragraph length. The critic rates every unit faithful in 50 drafts, while 185 paragraphs receive two positive faithfulness ratings. The 240 paragraph ratings comprise 237 new Wave~2 judgments and three reused Wave~1 judgments.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig_tradeoff_diagnostics.pdf}
+\caption{\textbf{Editorial outcomes and entailment diagnostics.} Panel~(a) shows dual-rater faithfulness, F\&Pub., and F\&Dir.\ across all six conditions on 240 machine drafts (mean edit rate $R$ in parentheses), highlighting the separation between claim preservation and direct usability relative to unchanged inputs (dashed line, 21.7\%). Panel~(b) compares Stage~2 evaluation settings across 4,962 Stage~1 survivors scored by the Stage~3a critic proxy, contrasting synthetic dev rejection (star, unidirectional AUROC 0.998) against bidirectional natural-pool threshold sweeps from $\tau_{\text{ent}}{=}0.50$ to $0.99$ (full-pool AUROC 0.638, bounds $[0.6377, 0.6382]$).}
+\label{fig:tradeoff}
+\end{figure*}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\aboverulesep}{0.20ex}
+\setlength{\belowrulesep}{0.32ex}
+\resizebox{\columnwidth}{!}{%
+\setlength{\tabcolsep}{3.5pt}%
+\begin{tabular}{@{} l c c c c c @{}}
+\toprule
+& & & \textbf{Acc.} & \textbf{Err.} & \textbf{Bal.} \\
+\textbf{Step} & \textbf{Loss} & \textbf{AUROC} & \textbf{Pass} & \textbf{Rej.} & \textbf{Acc.} \\
+\midrule
+0 (Pretrained) & 0.391 & 0.913 & 80.4\% & 87.6\% & 84.0\% \\
+100 & 0.199 & 0.982 & 97.1\% & 90.4\% & 93.7\% \\
+200 & 0.120 & 0.993 & 98.9\% & 93.5\% & 96.2\% \\
+400 & 0.073 & 0.998 & \textbf{99.3\%} & 96.1\% & 97.7\% \\
+600 & 0.054 & 0.998 & 98.7\% & 98.5\% & 98.6\% \\
+\textbf{788 (Selected)} & \textbf{0.052} & \textbf{0.998} & 98.8\% & \textbf{98.7\%} & \textbf{98.7\%} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{\textbf{Stage~2 validation convergence} of adapted DeBERTa-v3-Large on 1,499 pairs ($P \ge 0.50$).}
+\label{tab:verifier_conv}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\aboverulesep}{0.20ex}
+\setlength{\belowrulesep}{0.32ex}
+\resizebox{\columnwidth}{!}{%
+\setlength{\tabcolsep}{2.8pt}%
+\begin{tabular}{@{} l r c r c @{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{Cross-rewrite}} & \multicolumn{2}{c}{\textbf{Same-sentence}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+\textbf{Negative Category} & $n$ & \textbf{Rej.\ (\%)} & $n$ & \textbf{Rej.\ (\%)} \\
+\midrule
+Swapped Bindings & 137 & 99.3 & 84 & 98.8 \\
+Inverted Direction & 162 & 96.9 & 72 & 98.6 \\
+Dropped Scope or Qual. & 93 & 98.9 & 48 & 100.0 \\
+Swapped Entity Roles & 24 & 100.0 & 5 & 100.0 \\
+Causal Overclaim & 2 & 100.0 & 1 & 100.0 \\
+\midrule
+\textbf{Pooled Invariant Neg.} & \textbf{418} & \textbf{98.3} & \textbf{210} & \textbf{99.0} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Stage~2 rejection rates for 628 development pairs with an error introduced into a paraphrase (cross-rewrite) or the source itself (same-sentence). At Step~788 and $P<0.50$, the verifier also rejected 121 of 122 other negatives, including all 55 cross-document claims, 39 of 40 omissions in the reverse direction and all 27 spliced hallucinations.}
+\label{tab:dev_cross}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\aboverulesep}{0.20ex}
+\setlength{\belowrulesep}{0.32ex}
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{} l r r r r r @{}}
+\toprule
+\textbf{Stratum} & $n$ & \textbf{Unf.} & \textbf{Faith.} & \textbf{Unap.} & \textbf{Appr.} \\
+\midrule
+Rejected & 104 & 71 (68.3) & 33 & 77 (74.0) & 27 \\
+Passed & 4,858 & 1,571 (32.3) & 3,287 & 2,068 (42.6) & 2,790 \\
+\midrule
+\textbf{Stage~1} & \textbf{4,962} & \textbf{1,642 (33.1)} & \textbf{3,320} & \textbf{2,145 (43.2)} & \textbf{2,817} \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Stage~2 decisions on generated candidates from 240 drafts} against offline Stage~3a critic verdicts ($\min p{\ge}0.50$, 104 rejected across 78 units in 68 drafts, counts with negative rates in \%). Columns separate Stage~3a's faithfulness criterion (1,642 unfaithful vs.\ 3,320 faithful) from joint faithful-and-usable approval (2,145 unapproved vs.\ 2,817 approved). On faithfulness, 240-draft cluster bootstrap gives $+35.9$ percentage points higher unfaithfulness among rejections ($[+25.1, +46.2]$, odds ratio $4.50$ $[2.83, 7.65]$), $0.99\%$ false rejection ($33$ of $3,320$, $[0.60\%, 1.45\%]$), and $4.3\%$ recall ($71$ of $1,642$, $[3.2\%, 5.6\%]$). On joint approval, false rejection is $0.96\%$ ($27$ of $2,817$, $[0.55\%, 1.43\%]$) and recall is $3.6\%$ ($77$ of $2,145$, $[2.6\%, 4.6\%]$).}
+\label{tab:s2_natural_md}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\aboverulesep}{0.20ex}
+\setlength{\belowrulesep}{0.32ex}
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{} l r r r r r @{}}
+\toprule
+\textbf{Frozen Selector} & \textbf{P.\ $R$} & \textbf{U.\ $R$} & \textbf{U.\ F.} & \textbf{U.\ Ap.} & \textbf{P.\ F.} \\
+\midrule
+$\arg\max(R + 0.15\,H)$ & 45.8 & 47.1 & 63.1 & 51.5 & 12.1 (29) \\
+$\arg\min |R - 0.352|$ & 36.0 & 36.3 & 68.4 & 58.0 & 11.7 (28) \\
+$\arg\max H$ & 36.3 & 37.4 & 72.8 & 60.8 & 20.8 (50) \\
+$\arg\min R$ ($R \ge 0.08$) & 27.1 & 28.6 & 74.8 & 66.0 & 22.9 (55) \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Four selection rules applied to the same candidates after Stages~1 and~2} (\%, 1,446 non-empty unit pools plus 13 identical fallback units across 240 drafts, first-index tie-breaking). P.\ $R$ is paragraph masked edit rate matching Table~\ref{tab:main_results}, U.\ $R$ is unit edit rate across all 1,459 units, U.\ F.\ and U.\ Ap.\ are cached Stage~3a single-candidate faithfulness and joint approval rates across the 1,446 non-empty pools (240-draft cluster-bootstrap 95\% intervals $[60.0, 66.1]$, $[65.8, 70.9]$, $[70.2, 75.4]$, $[72.2, 77.3]$ for U.\ F.\ and $[48.6, 54.3]$, $[55.3, 60.5]$, $[58.1, 63.5]$, $[63.3, 68.6]$ for U.\ Ap.), and P.\ F.\ gives all-unit-faithful paragraphs (counts of 240 in parentheses, intervals $[7.9, 16.2]$, $[7.9, 15.8]$, $[15.8, 26.2]$, $[17.9, 28.3]$). Distinct from single-candidate selection above, pool-level Stage~3a availability reaches 94.1\% (1,360 of 1,446) for having at least one critic-faithful candidate and 91.0\% (1,316 of 1,446, or 90.2\% of all 1,459 units) for at least one critic-approved candidate.}
+\label{tab:conservative_selectors}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\aboverulesep}{0.20ex}
+\setlength{\belowrulesep}{0.32ex}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Units} & $n$ & \textbf{C1H1} & \textbf{C1H0} & \textbf{C0H1} & \textbf{C0H0} & \textbf{C1 (\%)} & \textbf{H1 (\%)} \\
+\midrule
+3--4 & 45 & 14 & 0 & 19 & 12 & 31.1 & 73.3 \\
+5--6 & 117 & 24 & 1 & 65 & 27 & 21.4 & 76.1 \\
+7--8 & 49 & 8 & 0 & 30 & 11 & 16.3 & 77.6 \\
+9--14 & 29 & 3 & 0 & 22 & 4 & 10.3 & 86.2 \\
+\midrule
+\textbf{All} & \textbf{240} & \textbf{49} & \textbf{1} & \textbf{136} & \textbf{54} & \textbf{20.8} & \textbf{77.1} \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Cross-tabulation of Entailment-first ($\arg\max H$) critic all-unit faithfulness (C) versus dual-rater faithfulness (H)} by paragraph length ($n=240$). Overall, 49 of 50 (98.0\%) all-unit-faithful drafts are rated faithful (1 of 50 or 2.0\% missed, exact Clopper-Pearson 95\% CI $[0.1\%, 10.6\%]$ bounding skip-review risk), while 136 of 190 (71.6\%) drafts with at least one critic-flagged unit remain dual-rater faithful. Routing any flagged draft for human review inspects 190 of 240 drafts (79.2\%) and catches 54 of 55 outputs lacking dual-rater faithfulness (98.2\%), yet only 54 of 190 (28.4\%) lack dual-rater faithfulness. This retrospective routing rule uses cached remote Stage~3a critic judgments. Both paragraph ratings evaluate the resulting text as a whole. All-unit critic pass rates drop monotonically with length (31.1\% to 10.3\%). Thirteen fallback units (1 each in 13 drafts) count as identity-preserved in C, yielding 50 of 240 (or 45 of 240 if fallbacks were counted as failing).}
+\label{tab:maxh_crosstab}
+\end{table}
+
+
+\FloatBarrier
+\section{Paired Blind Evaluation}
+\label{app:paired}
+In both waves, Judge~A was Gemini-4-Neon-Medium and Judge~B was Gemini-4-Carbon-Medium. We report agreement on blind repeats (Table~\ref{tab:intra_anchors}) and between ratings overall, by discipline and by policy (Tables~\ref{tab:inter_iaa},~\ref{tab:disc_iaa}, and~\ref{tab:cond_iaa}).
+
+\paragraph{Blinding and sampling.}
+The evaluation materials hide system identities and instruct raters to complete the standalone assessments before viewing any pairs. We used greedy graph coloring to assign items to randomized batches with at most one item per paper.
+
+In Wave~1, each judge read 960 distinct texts in batches of 16, with 48 blind repetitions (12 per condition, three per discipline within each condition). Pass~2 comprised 720 distinct pairs and 36 repetitions in 91 batches of eight and four batches of seven per judge. We excluded unchanged inputs from Pass~2 because identical pairs would reveal the control. These inputs preserve the claim and introduce no defects by definition.
+
+Wave~2 added 237 new MaxH outputs and 57 new Stage~1+3 outputs. Three MaxH outputs and 183 Stage~1+3 outputs exactly matched earlier rewrites of the same drafts and inherited their ratings (Table~\ref{tab:diff57_breakdown}). To measure consistency across waves, we repeated nine texts from each Wave~1 condition in Pass~1 and omitted unchanged inputs from the repeats in Pass~2. Each pass also included 12 blind repetitions within Wave~2. This gave 342 standalone texts in batches of six and 333 pairs in batches of three.
+
+\paragraph{Prompts and model settings.}
+The supplement (\texttt{judge\_prompts.txt}) provides the Chinese prompts and calibration examples for Wave~1 and the scoring rubrics for Wave~2. In Wave~1, each batch ran in a fresh session at the Medium reasoning setting with structured responses. Pass~1 supplied an anonymous ID, a context label and the text. Pass~2 supplied a new ID, the source, the rewrite and word-level differences. The prompt asked judges to read both texts in full and use the differences only as hints. Temperature, top-$p$ and seed were unrecorded.
+
+\paragraph{Scoring.}
+In Wave~1, the scoring sheets match the validated model responses for quality, faithfulness, severity and edit ratings. Validation rejects inconsistent faithfulness flags, sets severity to none for faithful rewrites and marks unfaithful rewrites as major defects, defaulting to hard severity if the value is invalid. For new Wave~2 items, we used the final ratings in the sheets. In both waves, the authors checked the two judges' ratings item by item in each pass. They confirmed every rating and made no changes to either model's original judgments.
+
+\paragraph{Rating criteria.}
+Pass~1 measures the work needed to use the prose. A score of 1 indicates that syntax, logic, or markup obscures the meaning. A score of 2 indicates that the prose needs substantial revision, for example to repair awkward clause structure or inconsistent tense. A score of 3 allows light editing of punctuation or articles. A score of 4 means the text is ready for verbatim use.
+
+In Pass~2, judges compare the rewrite with its input using the ten error labels. They also flag new defects. A major defect disrupts the structure of the passage, as with a dangling reference, sentence fragment, missing acronym definition, or new LaTeX escape. A minor slip affects local phrasing, tense, or punctuation while leaving the argument intact. Judges exclude typos and markup inherited unchanged from the source.
+
+\paragraph{Interpreting disagreements.}
+Changes in certainty can lead to different judgments. In \texttt{STAT\_0193\_G}, a rewrite changed \emph{indicating that the point patterns are more regular} to \emph{suggesting that the point patterns are more regular}. Rater~B flagged a change in hedging (\texttt{E10}). Rater~A considered the statistical claim intact and noted a minor punctuation issue.
+
+\paragraph{Sensitivity to the scoring rule.}
+Direct polishing leads Full on F\&Dir.\ for each judge separately. The ranking holds both when we require agreement and when we accept either judge's approval (Table~\ref{tab:per_rater_paired}). Tables~\ref{tab:pass2_counts} and~\ref{tab:holm12} give the counts and paired tests. We also examine variation by drafting regime and discipline (Table~\ref{tab:stratified_app}), source markup (Table~\ref{tab:markup_decomp}), and detector threshold (Table~\ref{tab:joint_audit}).
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\aboverulesep}{0.20ex}
+\setlength{\belowrulesep}{0.32ex}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{} l r r r r r @{}}
+\toprule
+& & \multicolumn{2}{c}{\textbf{Judge A}} & \multicolumn{2}{c}{\textbf{Judge B}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+\textbf{Anchor Criterion} & $n$ & \textbf{Agr.} & $\kappa$ & \textbf{Agr.} & $\kappa$ \\
+\midrule
+P1 Quality (1--4)$^\dagger$ & 48 & 81.3 & 0.888 & 77.1 & 0.787 \\
+P1 Within $\pm1$ pt & 48 & 100.0 & N.A. & 95.8 & N.A. \\
+P1 Publish.\ ($\geq3$) & 48 & 97.9 & 0.958 & 89.6 & 0.791 \\
+P1 Direct ($=4$)$^\star$ & 48 & 87.5 & 0.550 & 83.3 & 0.459 \\
+P2 Faithful & 36 & 100.0 & 1.000 & 94.4 & 0.801 \\
+P2 Hard facts & 36 & 97.2 & 0.842 & 97.2 & 0.893 \\
+P2 No major new & 36 & 97.2 & 0.939 & 97.2 & 0.943 \\
+P2 No new def. & 36 & 94.4 & 0.888 & 97.2 & 0.942 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Agreement on blind repeats} (Wave~1 48 Pass~1 texts and 36 Pass~2 pairs per rater, Agr.\ in \%). $^\dagger$Ordinal row reports exact agreement and quadratic weighted $\kappa$. $^\star$Low base rate of score 4 (15--23\%) yields Gwet AC1 of 0.827 and 0.760. P2 Hard facts excludes soft epistemic-hedging flags so only hard factual severity errors fail. In Wave~2, both judges show 100.0\% exact agreement ($\kappa{=}1.000$) on 12 intra-wave Pass~1 and 12 Pass~2 duplicate anchors, and $\kappa_w{=}0.889$ and $0.882$ (100.0\% and 97.2\% within-one-point agreement, mean shifts $-0.028$ and $+0.083$, $p{\geq}.317$, publishable flips 2 vs.\ 1 and 1 vs.\ 1) on 36 cross-wave Pass~1 anchors. On 27 cross-wave Pass~2 anchors, agreement for A reaches 92.6\% faithfulness (AC1 0.908, 0 vs.\ 2, $p{=}.500$), 88.9\% no major new defect (AC1 0.814, 0 vs.\ 3, $p{=}.250$), and 92.6\% no new defect (AC1 0.861, 0 vs.\ 2, $p{=}.500$), whereas the B ratings agree across waves on 81.5\% of faithfulness decisions (AC1 0.744, 0 vs.\ 5, $p{=}.063$) and 63.0\% of decisions on both no major new defect (AC1 0.333, 0 vs.\ 10, exact McNemar $p{=}.002$) and no new defect (AC1 0.260, 0 vs.\ 10, $p{=}.002$, including 7 of 8 previously defect-flagged Full anchors flipping to no new defects).}
+\label{tab:intra_anchors}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\renewcommand{\arraystretch}{0.86}
+\setlength{\aboverulesep}{0.10ex}
+\setlength{\belowrulesep}{0.16ex}
+\footnotesize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}llrrll@{}}
+\toprule
+\textbf{Full vs.} & \textbf{Metric} & $\Delta$ & \textbf{W$-$L} & \textbf{Raw $p$} & $p_{\text{Holm},12}$ \\
+\midrule
+WoC & Faith. & $+49.2$ & $123{-}5$ & $1.6{\times}10^{-30}$ & $1.9{\times}10^{-29}$ \\
+WoC & F\&Pub. & $+29.2$ & $73{-}3$ & $1.9{\times}10^{-18}$ & $2.1{\times}10^{-17}$ \\
+WoC & F\&Dir. & $+12.5$ & $31{-}1$ & $1.5{\times}10^{-8}$ & $1.5{\times}10^{-7}$ \\
+MaxH & Faith. & $+16.2$ & $53{-}14$ & $1.8{\times}10^{-6}$ & $1.4{\times}10^{-5}$ \\
+MaxH & F\&Pub. & $+12.5$ & $61{-}31$ & $.0023$ & $.014$ \\
+MaxH & F\&Dir. & $+10.0$ & $29{-}5$ & $3.9{\times}10^{-5}$ & $2.7{\times}10^{-4}$ \\
+Stage~1+3 & Faith. & $0.0$ & $4{-}4$ & $1.00$ & $1.00$ \\
+Stage~1+3 & F\&Pub. & $-4.6$ & $2{-}13$ & $.0074$ & $.030$ \\
+Stage~1+3 & F\&Dir. & $0.0$ & $5{-}5$ & $1.00$ & $1.00$ \\
+DP & Faith. & $+4.2$ & $23{-}13$ & $.132$ & $.397$ \\
+DP & F\&Pub. & $-10.0$ & $20{-}44$ & $.0037$ & $.018$ \\
+DP & F\&Dir. & $-13.8$ & $7{-}40$ & $1.1{\times}10^{-6}$ & $9.6{\times}10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Paired comparisons across 240 machine drafts} (4 contrasts with Full across 3 endpoints, percentage-point differences $\Delta$, exact two-sided McNemar discordant pairs W$-$L, unadjusted $p$, and step-down Holm-adjusted $p_{\text{Holm},12}$). Outside this 12-test family, the exploratory Full versus Unmodified F\&Dir.\ contrast ($-6.7$ points, $9{-}25$) yields unadjusted $p{=}.009$.}
+\label{tab:holm12}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Criterion & $n$ & Agree (\%) & $\kappa$ \\
+\midrule
+Quality (weighted) & 1,440 & 79.3 & 0.850 \\
+Publishable ($\geq3$) & 1,440 & 89.7 & 0.794 \\
+Directly usable ($=4$) & 1,440 & 90.9 & 0.724 \\
+Faithful & 1,200 & 93.8 & 0.784 \\
+No major new defect & 1,200 & 85.1 & 0.670 \\
+No new defects & 1,200 & 87.7 & 0.723 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Inter-rater agreement} across all six conditions, including 186 reused Wave~1 exact-text ratings (3 Entailment-first and 183 Stage~1+3). Gwet AC1 on faithfulness is $0.912$, and Wave~1 values ($n{=}960$ and $720$) are $\kappa_w{=}0.854$ quality, $\kappa{=}0.814$ faithfulness, and $\kappa{=}0.853$ no new defects. Excluding reused ties ($n{=}1,254$ Pass~1 and $1,014$ Pass~2) gives 78.9\% ($\kappa_w{=}0.848$) quality, 89.7\% ($\kappa{=}0.795$) publishable, 90.6\% ($\kappa{=}0.718$) direct, 93.2\% ($\kappa{=}0.786$, AC1 $0.900$) faithfulness, 85.9\% ($\kappa{=}0.698$) no major new, and 87.4\% ($\kappa{=}0.722$) no new defects.}
+\label{tab:inter_iaa}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\renewcommand{\arraystretch}{0.85}
+\setlength{\aboverulesep}{0.10ex}
+\setlength{\belowrulesep}{0.16ex}
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{P1 Qual.}} & \multicolumn{2}{c}{\textbf{P2 Faith.}} & \multicolumn{2}{c}{\textbf{No new}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+\textbf{Discipline} & \textbf{Agr.} & $\kappa_w$ & \textbf{Agr.} & $\kappa$ & \textbf{Agr.} & $\kappa$ \\
+\midrule
+Economics & 80.8 & 0.877 & 91.7 & 0.761 & 87.7 & 0.726 \\
+Comp.\ Sci. & 80.6 & 0.835 & 95.0 & 0.832 & 88.7 & 0.717 \\
+Biomedicine & 77.5 & 0.832 & 95.3 & 0.824 & 87.3 & 0.725 \\
+Stat.\ and Eng. & 78.3 & 0.849 & 93.0 & 0.702 & 87.0 & 0.719 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Within-discipline inter-rater agreement} across all six conditions (360 Pass~1 texts and 300 Pass~2 rewrite pairs per discipline, Agr.\ in \%, quadratic weighted $\kappa_w$ for Pass~1 quality and Cohen's $\kappa$ for Pass~2 faithfulness and no new defects).}
+\label{tab:disc_iaa}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\renewcommand{\arraystretch}{0.85}
+\setlength{\aboverulesep}{0.10ex}
+\setlength{\belowrulesep}{0.16ex}
+\footnotesize
+\setlength{\tabcolsep}{2.1pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{P1 Qual.}} & \multicolumn{2}{c}{\textbf{P2 Faith.}} & \multicolumn{2}{c}{\textbf{No new}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+\textbf{Condition} & \textbf{Agr.} & $\kappa_w$ & \textbf{Agr.} & $\kappa$ & \textbf{Agr.} & $\kappa$ \\
+\midrule
+Unmodified & 82.1 & 0.887 & N.A. & N.A. & N.A. & N.A. \\
+Direct polish & 78.3 & 0.825 & 95.0 & 0.675 & 92.1 & 0.712 \\
+Without critic & 82.9 & 0.796 & 90.0 & 0.801 & 97.1 & 0.616 \\
+Entail.-first & 74.6 & 0.824 & 91.2 & 0.710 & 80.4 & 0.417 \\
+Stage~1+3$^\ddagger$ & 78.3 & 0.854 & 96.2 & 0.589 & 78.8 & 0.518 \\
+Full & 79.6 & 0.837 & 96.2 & 0.591 & 90.0 & 0.748 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Per-condition inter-rater agreement} ($n{=}240$ per row, Agr.\ in \%). Faithfulness AC1 is 0.875 (MaxH), 0.959 (Stage~1+3, Full), and 0.941 (DP). $^\ddagger$Stage~1+3 mixes 183 reused Wave~1 ties with 57 newly rated Wave~2 drafts whose No new agreement drops to 45.6\% ($\kappa{=}0.065$). Judge~B reports no new defects more often than Judge~A on these 57 drafts and on the 237 new MaxH outputs (Table~\ref{tab:diff57_breakdown}).}
+\label{tab:cond_iaa}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\renewcommand{\arraystretch}{0.85}
+\setlength{\aboverulesep}{0.10ex}
+\setlength{\belowrulesep}{0.16ex}
+\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Subset and Criterion} & \textbf{A} & \textbf{B} & \textbf{Dual} & \textbf{Agr.} & \textbf{AC1} \\
+\midrule
+183 ties, Full (No new) & 56 & 44 & 40 & 89.1 & 0.819 \\
+57 diff., Full (No new) & 16 & 14 & 13 & 93.0 & 0.885 \\
+57 diff., Stage~1+3 (No new) & 17 & 40 & 13 & 45.6 & $-0.088$ \\
+\midrule
+57 diff., Full (No major) & 51 & 43 & 42 & 82.5 & 0.753 \\
+57 diff., Stage~1+3 (No major) & 54 & 55 & 53 & 94.7 & 0.943 \\
+57 diff., Full (Faithful) & 56 & 53 & 53 & 94.7 & 0.943 \\
+57 diff., Stage~1+3 (Faithful) & 54 & 55 & 53 & 94.7 & 0.943 \\
+\midrule
+57 diff., Full (Pub.\ $\geq3$) & 32 & 29 & 25 & 80.7 & 0.616 \\
+57 diff., Stage~1+3 (Pub.\ $\geq3$) & 42 & 37 & 37 & 91.2 & 0.847 \\
+57 diff., Full (Dir.\ $=4$) & 14 & 11 & 10 & 91.2 & 0.867 \\
+57 diff., Stage~1+3 (Dir.\ $=4$) & 26 & 11 & 11 & 73.7 & 0.531 \\
+57 diff., Full (F\&Pub.) & 31 & 28 & 24 & 80.7 & 0.615 \\
+57 diff., Stage~1+3 (F\&Pub.) & 40 & 36 & 35 & 89.5 & 0.811 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{183 reused ties and 57 differing drafts} (40 outline, 17 polished), Wave~1 Full vs.\ Wave~2 Stage~1+3. On 57-draft No new, Full has $\kappa{=}0.819$ (A-only 3, B-only 1) and Stage~1+3 has $\kappa{=}0.065$ (A-only 4, B-only 27). Dual-rater 57-draft counts (Full-only vs.\ Stage~1+3-only, ties, both, neither) are 4 vs.\ 4 (49, 49, 0) Faith., 5 vs.\ 5 (47, 5, 42) F\&Dir., 9 vs.\ 9 (39, 4, 35) No new, and 2 vs.\ 13 (42, 22, 20) F\&Pub., not implying equivalence. MaxH (237 Wave~2) No new has A 28, B 67, Dual 24, B-only 43. Fallbacks on the 57 drafts are Full 39 (mean $R$ 30.3\%) vs.\ Stage~1+3 26 (33.2\%). Unadjusted Full vs.\ Stage~1+3 McNemar counts are A 0 vs.\ 10 ($p{=}.002$), B 4 vs.\ 12 ($p{=}.077$), Dual 3 vs.\ 15 ($p{=}.008$) on Pub.\ $\geq3$, and A 2 vs.\ 11 ($p{=}.023$), B 4 vs.\ 12 ($p{=}.077$), Dual 2 vs.\ 13 ($p{=}.007$) on F\&Pub.\ ($p_{\text{Holm},12}{=}.030$ vs.\ Stage~1+3, $.014$ vs.\ MaxH).}
+\label{tab:diff57_breakdown}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\renewcommand{\arraystretch}{0.86}
+\setlength{\aboverulesep}{0.10ex}
+\setlength{\belowrulesep}{0.16ex}
+\footnotesize
+\setlength{\tabcolsep}{1.9pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+System & Unc. & FB & Pub. & Dir. & Faith. & No new & F\&P & F\&D \\
+\midrule
+Unmod. & 240 & N.A. & 112 & 52 & 240 & 240 & 112 & 52 \\
+Direct pol. & 0 & N.A. & 143 & 78 & 214 & 191 & 126 & 69 \\
+No critic & 0 & 13 & 54 & 10 & 106 & 6 & 32 & 6 \\
+MaxH & 0 & 13 & 89 & 18 & 185 & 25 & 72 & 12 \\
+Stage~1+3 & 0 & 102 & 121 & 38 & 224 & 53 & 113 & 36 \\
+Full & 0 & 115 & 109 & 37 & 224 & 53 & 102 & 36 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Exact counts across the 240 machine drafts} (1,459 sentence units). Unc.\ counts exact-identity paragraphs, FB counts source units retained in the final text, Pub.\ ($\geq3$) and Dir.\ ($=4$) come from Pass~1, Faith.\ and No new come from Pass~2 (No major new counts are 240, 204, 27, 114, 183, and 172), and F\&P plus F\&D give detector-free joint counts.}
+\label{tab:pass2_counts}
+\end{table}
+
+\begin{table*}[!p]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Comparator & Metric & Judge A & Judge B & Both & Either \\
+\midrule
+Entailment-first & Faith. & $+15.0$ $[9.6,20.4]$ & $+12.5$ $[6.2,18.3]$ & $+16.2$ $[9.6,22.5]$ & $+11.2$ $[6.2,16.2]$ \\
+ & F\&P & $+15.4$ $[8.3,22.9]$ & $+13.3$ $[5.8,20.8]$ & $+12.5$ $[5.0,20.0]$ & $+16.2$ $[9.6,23.3]$ \\
+ & F\&D & $+7.1$ $[1.2,12.9]$ & $+11.7$ $[6.7,16.7]$ & $+10.0$ $[5.4,14.6]$ & $+8.8$ $[2.9,14.6]$ \\
+\midrule
+Direct polishing & Faith. & $+2.9$ $[-0.8,6.7]$ & $+4.2$ $[-0.4,8.8]$ & $+4.2$ $[-0.8,9.2]$ & $+2.9$ $[-0.8,6.7]$ \\
+ & F\&P & $-8.3$ $[-14.6,-2.1]$ & $-9.6$ $[-16.2,-2.9]$ & $-10.0$ $[-16.2,-3.3]$ & $-7.9$ $[-14.2,-1.7]$ \\
+ & F\&D & $-16.2$ $[-22.1,-10.8]$ & $-16.2$ $[-22.1,-10.4]$ & $-13.8$ $[-19.2,-8.8]$ & $-18.8$ $[-25.0,-12.9]$ \\
+\bottomrule
+\end{tabular*}
+\caption{Full minus comparator in percentage points with paired bootstrap 95\% intervals (240 drafts, 10,000 resamples). F\&P and F\&D combine faithfulness with publishability and direct usability, respectively. For F\&D, Judge~A approved 48 Full and 87 DP drafts, and Judge~B approved 42 and 81. Either requires at least one rating (A or B) to approve both criteria on the same text. For F\&D this gives 54 verified, 99 directly polished and 33 entailment-first drafts. For entailment-first (237 Wave~2 ratings and three reused Wave~1 ratings), A and B respectively approve 196 and 195 drafts for faithfulness, 91 and 78 for F\&P, and 31 and 14 for F\&D. Comparisons with entailment-first span waves.}
+\label{tab:per_rater_paired}
+\end{table*}
+
+\begin{table*}[!p]
+\centering
+\begingroup
+\renewcommand{\arraystretch}{0.86}
+\setlength{\aboverulesep}{0.10ex}
+\setlength{\belowrulesep}{0.16ex}
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+Stratum ($n$) & Condition & Quality & $\Delta$ vs.\ in. & Pub.\ ($\geq3$) & Dir.\ ($=4$) & Faithful & No major & No new def. \\
+\midrule
+Polished drafts (120) & Unmodified input & 2.529 & 0.000 & 44.2 & 13.3 & 100.0 & 100.0 & 100.0 \\
+ & Direct polishing & 3.058 & $+0.529$ & 72.5 & 30.0 & 90.8 & 88.3 & 84.2 \\
+ & Without critic & 2.204 & $-0.325$ & 21.7 & 5.8 & 56.7 & 16.7 & 5.0 \\
+ & Entailment-first & 2.254 & $-0.275$ & 30.0 & 6.7 & 85.8 & 51.7 & 13.3 \\
+ & Stage~1+3 & 2.575 & $+0.046$ & 49.2 & 13.3 & 93.3 & 73.3 & 27.5 \\
+ & Full & 2.588 & $+0.058$ & 48.3 & 14.2 & 94.2 & 72.5 & 26.7 \\
+\midrule
+Outline drafts (120) & Unmodified input & 2.788 & 0.000 & 49.2 & 30.0 & 100.0 & 100.0 & 100.0 \\
+ & Direct polishing & 2.871 & $+0.083$ & 46.7 & 35.0 & 87.5 & 81.7 & 75.0 \\
+ & Without critic & 2.221 & $-0.567$ & 23.3 & 2.5 & 31.7 & 5.8 & 0.0 \\
+ & Entailment-first & 2.558 & $-0.229$ & 44.2 & 8.3 & 68.3 & 43.3 & 7.5 \\
+ & Stage~1+3 & 2.763 & $-0.025$ & 51.7 & 18.3 & 93.3 & 79.2 & 16.7 \\
+ & Full & 2.638 & $-0.150$ & 42.5 & 16.7 & 92.5 & 70.8 & 17.5 \\
+\midrule
+Economics (60) & Unmodified input & 2.842 & 0.000 & 58.3 & 26.7 & 100.0 & 100.0 & 100.0 \\
+ & Direct polishing & 3.150 & $+0.308$ & 70.0 & 43.3 & 85.0 & 80.0 & 75.0 \\
+ & Without critic & 2.258 & $-0.583$ & 26.7 & 5.0 & 31.7 & 11.7 & 5.0 \\
+ & Entailment-first & 2.600 & $-0.242$ & 46.7 & 13.3 & 68.3 & 43.3 & 11.7 \\
+ & Stage~1+3 & 2.775 & $-0.067$ & 50.0 & 20.0 & 90.0 & 76.7 & 25.0 \\
+ & Full & 2.708 & $-0.133$ & 46.7 & 20.0 & 91.7 & 75.0 & 23.3 \\
+\midrule
+Computer Science (60) & Unmodified input & 2.517 & 0.000 & 40.0 & 16.7 & 100.0 & 100.0 & 100.0 \\
+ & Direct polishing & 2.833 & $+0.317$ & 55.0 & 16.7 & 85.0 & 80.0 & 75.0 \\
+ & Without critic & 2.142 & $-0.375$ & 18.3 & 1.7 & 51.7 & 6.7 & 1.7 \\
+ & Entailment-first & 2.242 & $-0.275$ & 28.3 & 1.7 & 75.0 & 50.0 & 3.3 \\
+ & Stage~1+3 & 2.608 & $+0.092$ & 51.7 & 13.3 & 91.7 & 68.3 & 13.3 \\
+ & Full & 2.592 & $+0.075$ & 48.3 & 11.7 & 93.3 & 63.3 & 16.7 \\
+\midrule
+Biomedicine (60) & Unmodified input & 2.758 & 0.000 & 46.7 & 28.3 & 100.0 & 100.0 & 100.0 \\
+ & Direct polishing & 2.950 & $+0.192$ & 55.0 & 31.7 & 95.0 & 93.3 & 88.3 \\
+ & Without critic & 2.292 & $-0.467$ & 23.3 & 6.7 & 45.0 & 11.7 & 0.0 \\
+ & Entailment-first & 2.492 & $-0.267$ & 36.7 & 10.0 & 81.7 & 48.3 & 10.0 \\
+ & Stage~1+3 & 2.725 & $-0.033$ & 48.3 & 20.0 & 95.0 & 76.7 & 25.0 \\
+ & Full & 2.700 & $-0.058$ & 45.0 & 21.7 & 93.3 & 71.7 & 25.0 \\
+\midrule
+Statistics and Eng.\ (60) & Unmodified input & 2.517 & 0.000 & 41.7 & 15.0 & 100.0 & 100.0 & 100.0 \\
+ & Direct polishing & 2.925 & $+0.408$ & 58.3 & 38.3 & 91.7 & 86.7 & 80.0 \\
+ & Without critic & 2.158 & $-0.358$ & 21.7 & 3.3 & 48.3 & 15.0 & 3.3 \\
+ & Entailment-first & 2.292 & $-0.225$ & 36.7 & 5.0 & 83.3 & 48.3 & 16.7 \\
+ & Stage~1+3 & 2.567 & $+0.050$ & 51.7 & 10.0 & 96.7 & 83.3 & 25.0 \\
+ & Full & 2.450 & $-0.067$ & 41.7 & 8.3 & 95.0 & 76.7 & 23.3 \\
+\bottomrule
+\end{tabular}
+\endgroup
+\caption{\textbf{Complete six-condition stratified paired evaluation} across draft regimes (120 each) and disciplines (60 each, Entailment-first selects $\arg\max H$). Binary columns report dual-rater percentages, and unmodified input values for faithfulness and defect columns hold by identity.}
+\label{tab:stratified_app}
+\end{table*}
+
+\begin{table*}[!p]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{\textbf{Pub.\ ($\geq3$)}} & \multicolumn{3}{c}{\textbf{Dir.\ ($=4$)}} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+\textbf{Regime and Flag} & $n$ & \textbf{In.} & \textbf{DP} & \textbf{Full} & \textbf{In.} & \textbf{DP} & \textbf{Full} \\
+\midrule
+Polished, flagged & 21 & 1 & 7 & 1 & 0 & 3 & 0 \\
+Polished, unflagged & 99 & 52 & 80 & 57 & 16 & 33 & 17 \\
+Outline, flagged & 13 & 1 & 1 & 2 & 0 & 0 & 0 \\
+Outline, unflagged & 107 & 58 & 55 & 49 & 36 & 42 & 20 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Dual-rater count decomposition of Direct polishing (DP) minus Full} across draft regime and whether either rater flagged the unmodified input for \texttt{MARKUP\_TYPO\_PLACEHOLDER} in Pass~1 (overall DP minus Full is $+34$ on Pub.\ $\geq3$, 143 vs.\ 109, and $+41$ on Dir.\ $=4$, 78 vs.\ 37). On flagged polished drafts ($n{=}21$), DP contributes $+6$ publishable drafts (17.6\% of $+34$, driven by 7 drafts where DP stripped residual escapes and rose from 0 to 6 publishable vs.\ 1 under Full). On unflagged polished drafts ($n{=}99$), DP contributes $+23$ publishable drafts (67.6\% of $+34$), cutting \texttt{GRAMMAR\_SYNTAX} primary-issue flags from 32 (A) and 38 (B) to 7 and 10, vs.\ 22 and 29 under Full. On unflagged outline drafts ($n{=}107$), source \texttt{LOGIC\_CONTRADICTION} (29 and 30) and \texttt{COHERENCE\_REF} (11 and 13) flags persist across both DP (32 and 33, 13 and 13) and Full (29 and 32, 9 and 13), yet DP still supplies $+22$ of the $+41$ direct-usability advantage (53.7\%).}
+\label{tab:markup_decomp}
+
+\bigskip
+\small
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Independent} & \multicolumn{3}{c}{Retrained} & \multicolumn{3}{c}{Domain} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Condition & F+N & F+P & F+D & F+N & F+P & F+D & F+N & F+P & F+D \\
+\midrule
+Unmodified & 9.2 & 3.3 & 1.2 & 12.9 & 5.4 & 2.9 & 11.2 & 3.8 & 1.7 \\
+Direct polish & 5.4 & 4.2 & 1.7 & 5.8 & 2.9 & 1.2 & 4.6 & 2.5 & 1.2 \\
+Without critic & 10.4 & 12.5 & 2.5 & 8.8 & 10.8 & 2.5 & 10.8 & 12.9 & 2.5 \\
+Entailment-first & 38.3 & 25.0 & 3.3 & 41.2 & 26.7 & 4.2 & 45.8 & 28.8 & 4.6 \\
+Stage~1+3 & 51.7 & 33.3 & 10.0 & 56.7 & 34.2 & 10.4 & 67.5 & 42.9 & 13.8 \\
+Full & 47.1 & 30.4 & 8.8 & 52.9 & 31.2 & 10.8 & 62.9 & 38.3 & 13.3 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Joint editorial and detector outcomes (\%, denominator 240 machine drafts per row).} Below the fixed 5\% FPR classifier threshold, F+N requires dual-rater faithfulness and no major new defect, F+P requires faithfulness and publishable quality ($\geq3$), and F+D requires faithfulness and direct usability ($=4$). Unlike conditional F@5, denominators include initially unflagged drafts.}
+\label{tab:joint_audit}
+\end{table*}
+
+\begin{table*}[!p]
+\centering
+\renewcommand{\arraystretch}{0.83}
+\setlength{\aboverulesep}{0.10ex}
+\setlength{\belowrulesep}{0.15ex}
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{Stratum ($n$)} & \textbf{Condition} & \textbf{Qual.} & \textbf{Pub.} & \textbf{Dir.} & \textbf{Faith.} & \textbf{F\&Pub.} & \textbf{F\&Dir.} \\
+\midrule
+Pure selection only (118) & Without critic & 2.339 & 28.0 & 6.8 & 58.5 & 19.5 & 4.2 \\
+ & Entailment-first & 2.487 & 43.2 & 10.2 & 88.1 & 39.0 & 7.6 \\
+ & Stage~1+3 & 2.767 & 57.6 & 18.6 & 92.4 & 52.5 & 17.8 \\
+ & Full & 2.750 & 55.9 & 19.5 & 92.4 & 50.8 & 18.6 \\
+ & Direct polishing & 3.153 & 70.3 & 40.7 & 88.1 & 61.9 & 35.6 \\
+\midrule
+Retry or 3b, 0 fallback (32) & Without critic & 2.125 & 15.6 & 3.1 & 34.4 & 6.2 & 3.1 \\
+ & Entailment-first & 2.172 & 28.1 & 0.0 & 75.0 & 25.0 & 0.0 \\
+ & Full & 2.312 & 31.2 & 0.0 & 93.8 & 28.1 & 0.0 \\
+ & Direct polishing & 2.719 & 43.8 & 21.9 & 78.1 & 31.2 & 12.5 \\
+\midrule
+Fallback-containing (90) & Without critic & 2.078 & 17.8 & 1.1 & 28.9 & 7.8 & 0.0 \\
+ & Entailment-first & 2.383 & 32.2 & 6.7 & 63.3 & 20.0 & 3.3 \\
+ & Full & 2.539 & 36.7 & 15.6 & 94.4 & 36.7 & 15.6 \\
+ & Direct polishing & 2.806 & 51.1 & 25.6 & 94.4 & 47.8 & 25.6 \\
+\midrule
+Outline, DeepSeek source (70) & Unmodified input & 2.586 & 41.4 & 18.6 & 100.0 & 41.4 & 18.6 \\
+ & Direct polishing & 2.714 & 40.0 & 27.1 & 87.1 & 34.3 & 22.9 \\
+ & Entailment-first & 2.436 & 35.7 & 4.3 & 75.7 & 30.0 & 1.4 \\
+ & Full & 2.386 & 28.6 & 4.3 & 92.9 & 25.7 & 4.3 \\
+\midrule
+Outline, Gemini source (50) & Unmodified input & 3.070 & 60.0 & 46.0 & 100.0 & 60.0 & 46.0 \\
+ & Direct polishing & 3.090 & 56.0 & 46.0 & 88.0 & 50.0 & 42.0 \\
+ & Entailment-first & 2.730 & 56.0 & 14.0 & 58.0 & 38.0 & 12.0 \\
+ & Full & 2.990 & 62.0 & 34.0 & 92.0 & 56.0 & 32.0 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Editorial outcomes by verifier action and draft generator} (\%, except Qual.\ on 1--4). Top three blocks partition all 240 drafts into mutually exclusive Full-policy strata (pure Stage~3a selection with 0 retries, 0 Stage~3b swaps, and 0 fallbacks, retry or Stage~3b with 0 fallbacks, and drafts with at least one fallback). Exact McNemar faithfulness contrasts for Full versus Without critic are 44 vs.\ 4 ($p{=}1.5{\times}10^{-9}$), 19 vs.\ 0 ($p{=}3.8{\times}10^{-6}$), and 60 vs.\ 1 ($p{=}5.4{\times}10^{-17}$), summing to 123 vs.\ 5, and versus Entailment-first they are 12 vs.\ 7 ($p{=}.359$), 8 vs.\ 2 ($p{=}.109$), and 33 vs.\ 5 ($p{=}4.3{\times}10^{-6}$). Bottom two blocks split the 120 outline drafts by generator family (70 DeepSeek-V4.1-Flash vs.\ 50 Gemini-3.8-Flash-Low), which cannot exclude model-family effects.}
+\label{tab:mech_and_src}
+\end{table*}
+
+\clearpage
+\section{Detector Sensitivity}
+\label{app:detectors}
+We train the Independent detector on paragraph pairs from 1,600 papers disjoint from the evaluation set. LongCat-2.5 generated the machine versions. We use 1,440 pairs for training and 160 for validation.
+The original Domain classifier uses the 3,521 training pairs, including 24 early LongCat-2.5-Preview pairs, while the Retrained classifier adds 720 critic-free rewrites from training papers.
+Alongside our seven trained encoder classifiers, namely independent RoBERTa-Large seeds 42, 101, and 202, DeBERTa-v3-Large, ModernBERT-Large~\citep{warner-etal-2025-smarter}, Retrained RoBERTa, and Domain RoBERTa, we evaluate five public zero-shot, adversarial, and academic detectors on the identical 240 machine drafts and 240 authentic human-source paragraphs, namely Binoculars~\citep{hans2024binoculars}, Fast-DetectGPT with Falcon-7B and GPT-2 XL scoring~\citep{bao2024fastdetectgpt}, RADAR-Vicuna-7B~\citep{hu2023radar}, and the public academic Desklib v1.01 classifier.
+We set each detector's threshold for a nominal 5\% false positive rate on 180 human passages from arXiv (45 per discipline, February 2008 to October 2022).
+Test false positive rates vary by archive (Table~\ref{tab:public_detectors}). Fast-DetectGPT Falcon, RADAR, and Desklib have 0.0\% FPR on the 40 EuropePMC articles (1.5--3.0\% on the 200 arXiv articles), whereas Domain and Retrained RoBERTa rise to 12.5\% and 15.0\% on EuropePMC versus 7.5\% and 3.0\% on arXiv (Independent stays balanced at 7.5\% vs.\ 7.0\%).
+Table~\ref{tab:public_detectors} shows that off-the-shelf zero-shot and adversarial detectors fail to detect even unmodified frontier quantitative drafts at 5\% FPR (AUROC 0.359--0.420, TPR 0.0--2.1\%, and Desklib AUROC 0.658, TPR 14.2\%), motivating our trained RoBERTa panel.
+We also evaluated the public detectors on 200 standard RAID abstracts (100 human, 100 machine), where Binoculars, Fast-DetectGPT Falcon, Fast-DetectGPT GPT-2 XL, and Desklib all achieve 1.000 AUROC (100.0\% TPR at 5\% FPR) and RADAR achieves 0.984 AUROC (93.0\% TPR).
+On our 240 unmodified quantitative drafts, below-chance AUROC reflects an observed score inversion where human test means exceed raw machine means (for instance, Binoculars $-0.997$ vs.\ $-1.022$ and Fast-DetectGPT Falcon $0.027$ vs.\ $-0.423$), strongest on outline-generated drafts (AUROC 0.315--0.343 vs.\ 0.400--0.497 on polished drafts, whereas Desklib reaches 0.812 on outline drafts vs.\ 0.504 on polished drafts).
+
+Domain RoBERTa has higher conditional F@5 (86.4\%) than Retrained (71.3\%) and Independent RoBERTa (64.7\%) in Table~\ref{tab:p1}. Its AUROC falls from 0.968 on unmodified drafts to 0.605 on Full (10.0\% TPR). Adding critic-free rewrites in Retrained RoBERTa lifts threshold-free AUROC on Full to 0.786 (25.4\% TPR), whereas Independent RoBERTa flags slightly more Full outputs (31.2\%) despite lower AUROC (0.720) because its development threshold is tighter (0.037 vs.\ 0.249, empirical test human FPR 7.1\% vs.\ 5.0\%).
+Splitting Full's 240 machine drafts by generation regime confirms that pooled detector reductions are driven primarily by human-derived polished drafts (120 items), where TPR at 5\% FPR (AUROC) drops to 8.3\% (0.580) on Independent, 18.3\% (0.723) on Retrained, and 6.7\% (0.529) on Domain RoBERTa, versus 54.2\% (0.860), 32.5\% (0.848), and 13.3\% (0.681) on outline-generated drafts (120 items).
+\paragraph{Generator choice.}
+With Qwen3-4B-Instruct LoRA, the single judge rates 133 of 240 outputs faithful and 60 both fluent and faithful without the critic (mean $R$ 46.1\%). Under Full the counts rise to 229 and 221 (mean $R$ 33.2\%). Without the critic, Qwen3-4B-Base gives the same aggregate counts as Instruct (mean $R$ 45.8\%), although the two models produce different wording on every draft.
+The models also succeed on different drafts. The judge rates both rewrites faithful on 91 drafts, neither on 65, and only one on 42 drafts per model. For fluency and faithfulness together, these counts are 26, 146, and 34 per model.
+
+\begin{table*}[!t]
+\centering
+\renewcommand{\arraystretch}{0.86}
+\setlength{\aboverulesep}{0.10ex}
+\setlength{\belowrulesep}{0.16ex}
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+& \textbf{Hum.} & \multicolumn{2}{c}{\textbf{Unmod.\ AI}} & \multicolumn{2}{c}{\textbf{Direct Polish}} & \multicolumn{2}{c}{\textbf{Full Policy}} & \multicolumn{2}{c}{\textbf{Rewritten Hum.}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+\textbf{Detector} & \textbf{FPR} & \textbf{AUROC} & \textbf{TPR@5} & \textbf{AUROC} & \textbf{TPR@5} & \textbf{AUROC} & \textbf{TPR@5} & \textbf{DP@5} & \textbf{Full@5} \\
+\midrule
+Binoculars (zero-shot) & 2.5 & 0.387 & 1.2 & 0.391 & 0.8 & 0.519 & 3.3 & 1.7 & 5.0 \\
+Fast-DetectGPT (Falcon) & 2.1 & 0.388 & 1.2 & 0.391 & 0.4 & 0.517 & 2.9 & 1.7 & 5.4 \\
+Fast-DetectGPT (GPT-2 XL) & 2.5 & 0.420 & 2.1 & 0.413 & 0.4 & 0.528 & 3.3 & 2.1 & 5.0 \\
+RADAR (Vicuna-7B) & 1.2 & 0.359 & 0.0 & 0.323 & 0.0 & 0.455 & 0.8 & 0.4 & 1.7 \\
+Desklib (academic) & 2.5 & 0.658 & 14.2 & 0.768 & 15.0 & 0.707 & 11.7 & 7.9 & 3.3 \\
+\midrule
+Domain RoBERTa & 8.3 & 0.968 & 88.8 & 0.982 & 94.2 & 0.605 & 10.0 & 92.1 & 2.5 \\
+Retrained RoBERTa & 5.0 & 0.942 & 87.1 & 0.982 & 92.5 & 0.786 & 25.4 & 86.7 & 2.1 \\
+Independent RoBERTa & 7.1 & 0.964 & 90.8 & 0.984 & 93.3 & 0.720 & 31.2 & 91.7 & 1.7 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Threshold-free AUROC and calibrated 5\% FPR flag rates (\%) across public and trained detectors} on the 240 four-discipline machine drafts and 240 authentic human-source paragraphs (thresholds calibrated on 180 disjoint development human texts). Hum.\ FPR is empirical test false-positive rate on unmodified human paragraphs. Stage~1+3 closely matches Full on every classifier (Domain AUROC 0.598 and 10.0\% TPR, Retrained 0.782 and 24.6\%, Independent 0.711 and 30.0\%).}
+\label{tab:public_detectors}
+\end{table*}
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Detector & $|\mathcal F|$ & Base & Instruct \\
+\midrule
+Indep. RoBERTa 42 & 218 & 64.7 & 54.1 \\
+Indep. RoBERTa 101 & 213 & 61.5 & 52.6 \\
+Indep. RoBERTa 202 & 201 & 66.7 & 57.7 \\
+Indep. DeBERTa & 219 & 64.8 & 54.8 \\
+Indep. ModernBERT & 211 & 68.7 & 62.1 \\
+Retrained RoBERTa & 209 & 71.3 & 67.0 \\
+Domain RoBERTa & 213 & 86.4 & 74.2 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Conditional judge-faithfulness F@5 (\%) on the 240 four-discipline machine drafts.} Base and Instruct use their respective full verification pipelines. Denominators are detector-specific initially flagged inputs, using automated single-judge scores rather than dual-rater blind scores.}
+\label{tab:p1}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Human-source & Mean $R$ & FB (\%) & Indep. & Retr. & Dom. \\
+\midrule
+Unmodified & 0.0 & N.A. & 7.1 & 5.0 & 8.3 \\
+Direct polish & 34.0 & N.A. & 91.7 & 86.7 & 92.1 \\
+Without critic & 36.2 & 4.1 & 1.7 & 1.3 & 0.4 \\
+Full & 26.3 & 16.1 & 1.7 & 2.1 & 2.5 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Classifier flag rates (\%) and rewrite statistics on 240 authentic human-source paragraphs} (1,716 sentence units, 0 unchanged paragraphs across rewriters) at thresholds calibrated to nominal 5\% development FPR. Unmodified row reports empirical test false-positive rates on authentic pre-November 2022 human texts, whereas rewritten rows report flag rates on model-rewritten human-source texts (not blind-rated for quality).}
+\label{tab:human_source_flags}
+\end{table}
+
+
+\FloatBarrier
+\section{Single-Judge Evaluation of Rewriting Policies}
+\label{app:diagnostics}
+We compare the two-pass ratings with a single prompt that asks Judge~A to assess fluency and faithfulness together. For DP, WoC, and Full, both evaluations use the same rewrites. The single prompt also covers additional baselines (Table~\ref{tab:frozen_diag}).
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+System & $I_{\text{inv}}$ & Faith. & Fluent & F@5 \\
+\midrule
+Official HIP (3 rounds) & 25.0 & 14.2 & 1.3 & 13.3 \\
+DeepSeek direct prompt & 92.5 & 95.4 & 94.2 & 2.8 \\
+Gemini direct prompt & 68.8 & N.A. & N.A. & N.A. \\
+DeepSeek + rules + entail. & 100.0 & 88.8 & 88.3 & 0.9 \\
+Base LoRA only & 82.5 & N.A. & N.A. & N.A. \\
+Base + rules + MiniCheck & 100.0 & N.A. & N.A. & N.A. \\
+Without critic & 100.0 & 55.4 & 25.0 & 52.3 \\
+Stage~1+3 (skip Stage~2) & 100.0 & 96.7 & 92.1 & 65.1 \\
+Full & 100.0 & 97.9 & 93.3 & 64.7 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Single-judge results on 240 drafts (\%).} HIP applies three rounds of iterative paraphrasing~\citep{xu2026base}. $I_{\text{inv}}$ checks paragraph-level lexical constraints after generation. Faith.\ measures faithfulness and Fluent requires both fluency and faithfulness. F@5 uses the 218 inputs initially flagged by the Independent detector. Applying Stages~1 and~2 to DeepSeek sentence rewrites with fallback yields 88.8\% faithfulness compared with 95.4\% for direct paragraph polishing. Full and Stage~1+3 differ on 57 drafts. Among these, four faithfulness decisions favor Full and one favors Stage~1+3.}
+\label{tab:frozen_diag}
+\end{table}
+For each policy we also examine the subset that Judge~A approved under the combined prompt. The following counts use both judges' two-pass ratings within that subset. Table~\ref{tab:per_rater_paired} reports the separate judges' results on all 240 drafts.
+Among the 224 judge-approved Full outputs, 52 add no new defects, 116 fall into the intermediate minor-slip tier, 56 have at least one rater flagging a major defect, 105 reach publishable quality ($\geq3$), and 36 reach direct usability ($=4$).
+Among the 226 judge-approved direct polishes, 189 add no new defects, 13 fall into the minor-slip tier, 24 have at least one major-defect flag, 135 reach publishable quality, and 73 reach direct usability.
+On the outline-generated half of this split, Full's Independent F@5 is 43.6\% (117 initially flagged) compared with 39.3\% without the critic.
+On the public academic Desklib v1.01 classifier, only 34 inputs are initially flagged, including 33 outline-generated drafts, and Full and DeepSeek + rules + entail.\ reach 41.2\% and 38.2\% conditional F@5, with no clear paired difference.
+Each detector defines its own subset of initially flagged drafts, so we report these rates separately.
+
+\FloatBarrier
+\section{Rewriting after Markup Removal}
+\label{app:versions}
+We repeated generation after removing arXiv and EuropePMC markup from the inputs. The revised Full policy uses a retrained generator, stricter fluency criteria, and a revised paragraph coherence check. We also reran DP and WoC on the cleaned inputs. The same single judge evaluated all conditions in Table~\ref{tab:versioned_v2}.
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+System & Judge faith. & Judge fluent & Mean $R$ \\
+\midrule
+Direct polish (v2) & 96.7 & 95.4 & 27.7 \\
+Without critic (v2) & 56.3 & 25.4 & 45.7 \\
+Original Full & 97.9 & 93.3 & 35.2 \\
+Full v2 & 96.7 & 94.2 & 33.9 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Automated external-judge scores and edit rate (\%)} on the 240 four-discipline drafts in the cleaned-input follow-up (v2 rows run on markup-cleaned inputs, Original Full on raw inputs). Changes in input cleanup and checkpoint prevent isolated causal attribution.}
+\label{tab:versioned_v2}
+\end{table}
+
+\FloatBarrier
+\section{Reproducibility}
+\label{app:repro}
+Rewriter training uses 3,521 pairs from 1,689 papers and 159 development pairs, while the 240 held-out four-discipline evaluation papers (60 per discipline, 1 paragraph per paper) come from pre-November 2022 open arXiv manuscripts (200 papers) and EuropePMC CC-BY open-access articles (40 clinical biomedicine papers).
+Within those 240 test papers, the 120 polished machine drafts were generated by DeepSeek-V4.1-Flash, and the 120 outline-generated machine drafts were generated by DeepSeek-V4.1-Flash (70 drafts) and Gemini-3.8-Flash-Low (50 drafts) under Stage~1 invariant checks (commercial API calls to DeepSeek-V4.1-Flash, Gemini-3.8-Flash-Low, Gemini-4-Neon-Medium, and Gemini-4-Carbon-Medium were executed between November and December 2026).
+Stage~2 verifier adaptation uses 12,580 training pairs (6,257 positive and 6,323 negative) and 1,499 validation pairs (749 positive and 750 negative) drawn exclusively from the disjoint training and development paper pools, sharing zero paper IDs with the 240 four-discipline evaluation papers or the 1,600 independent-detector papers.
+We set the lexical rules, ten error categories, and verifier and detector thresholds using development papers disjoint from the test set. We excluded an earlier 430-pair perturbation study because it included 36 papers from the present evaluation and 109 from an earlier economics test set.
+Base LoRA training and inference (MLX) and Stage~2 training ran on an Apple M5 Pro with 48 GB unified memory, while the expanded detector suite and Wave~2 detector caches ran on an Apple M4 with 24 GB unified memory.
+Base LoRA uses rank 128, alpha 128, dropout 0.05 across seven linear projections, with checkpoint selection by development perplexity.
+The decoding and filtering settings are word-count ratio $[0.70, 1.32]$, minimum masked edit rate $R_{\min}{=}0.08$, bidirectional entailment threshold $\tau_{\text{ent}}{=}0.50$, and critic-free ranking weight $\lambda{=}0.15$.
+Stage~2 training injects scope, binding, polarity, reference, and other invariant violations on both original and restructured sentences.
+Paired Direct polishing queries DeepSeek-V4.1-Flash (\texttt{deepseek-flash} endpoint) with thinking disabled in JSON mode at temperature $0.7$ in a single paragraph-level pass without sentence fallback (240 calls total, logging 116,067 prompt tokens, 59,703 completion tokens, and 990.0 seconds cumulative sequential API time or 4.13 seconds per draft).
+Full makes 1,822 remote critic calls with thinking enabled at temperature 0. Stage~3a accounts for 1,446 initial calls and 118 retries. Of 143 local retries, 25 yield no candidates for the critic. Stage~3a uses 982,983 prompt tokens and 4,253,459 reasoning and completion tokens. Token counts are unavailable for the 258 Stage~3b calls (240 paragraph checks and 18 rechecks).
+End-to-end wall-clock runtime for Full over the 240 drafts is 2,598.9 seconds (10.83 seconds per draft under concurrent Stage~3 API requests, not directly latency-matched to sequential API time), consisting of 1,161.8 seconds for local MLX generation and Stages~1--2 filtering plus 1,437.1 seconds for remote Stage~3 verification.
+The scoring scripts use the recorded ratings and policy assignments. Reproducing the generated texts and the model judgments from both waves requires access to the original model versions.
+
+\paragraph{Training Data and Evaluation Prompts.}
+We summarize how we generate training pairs and give the prompts for direct polishing, contextual verification, and the single-judge evaluation.
+{\footnotesize
+\begin{itemize}[leftmargin=*,nosep,topsep=1.5pt]
+  \item \textbf{Training-Pair Synthesis Protocol (High-Level).} Polished inputs $x$ are synthesized from pre-Nov.\ 2022 human paragraphs $y$ via frontier LLMs instructed to restructure syntax while preserving all six quantitative invariants and sentence count within matched word-count bounds, then filtered by Stage~1 rules (up to 3 retries). Outline-generated test drafts synthesize paragraphs from extracted anchor fact sheets and five-bullet truncated gists.
+  \item \textbf{Paired Direct Polishing and Single-Pass Instruction Baseline (DeepSeek-V4.1-Flash, thinking disabled, temperature 0.7, JSON mode).} \emph{``Rewrite the following quantitative scientific paragraph so that it reads like natural, idiomatic human-written academic prose, substantially varying sentence structure rather than making minimal word swaps. Preserve EVERY number, sign, unit, exponent, interval, significance star, locator, citation, variable binding, scope/polarity qualifier, and causal direction exactly. Return JSON \textup{\texttt{\{"rewritten\_text": "..."\}}}.''}
+  \item \textbf{Stage~3a Sentence Critic (Read-Only, temperature 0.0, thinking enabled).} \emph{``Audit candidate rewrites C1..Ck independently against SOURCE without rewriting. Mark \textup{\texttt{faithful="Y"}} only if all scope, attribution, numbers, signs, variable bindings, causal polarity, significance, and claims match SOURCE; mark \textup{\texttt{usable="Y"}} only if \textup{\texttt{faithful="Y"}} and publication-ready English without grammar flaws or stray raw LaTeX. Return JSON \textup{\texttt{\{"results": [\{"id": "C1", "faithful": "Y", "usable": "Y"\}, ...]\}}}.''}
+  \item \textbf{Stage~3b Paragraph Coherence Critic (Read-Only, temperature 0.0, thinking enabled).} \emph{``Compare numbered rewritten sentences [1]..[m] against ORIGINAL without rewriting. Flag only dangling cross-sentence coreference, dropped first-mention acronym definitions, cross-sentence contradictions, or publication-blocking defects. Return \textup{\texttt{\{"ok": true\}}} or \textup{\texttt{\{"ok": false, "bad\_indices": [...], "reason": "..."\}}}.''}
+  \item \textbf{Single-Judge Diagnostic Prompt (Gemini-4-Neon-Medium).} \emph{``You are an independent, strict scientific fidelity auditor evaluating whether a REWRITE of a quantitative scientific text preserves every factual, numerical, and logical invariant of the SOURCE. Your ONLY reference is SOURCE. Substantial syntactic restructuring, voice swaps, clause reordering, and equivalent numeric formatting are NOT errors; precision changes, dropped qualifiers, swapped bindings, reversed directions, or altered citations/locators ARE errors. Check 10 boolean categories (\textup{\texttt{E1\_NUM}}, \textup{\texttt{E2\_SIGN}}, \textup{\texttt{E3\_BIND}}, \textup{\texttt{E4\_DIR}}, \textup{\texttt{E5\_SCOPE}}, \textup{\texttt{E6\_CAUSE}}, \textup{\texttt{E7\_LOC}}, \textup{\texttt{E8\_ADD}}, \textup{\texttt{E9\_OMIT}}, \textup{\texttt{E10\_HEDGE}}). Set \textup{\texttt{FAITHFUL="Y"}} iff all ten are false; set \textup{\texttt{USABLE="Y"}} iff \textup{\texttt{FAITHFUL="Y"}} and verbatim publication-ready English (no broken grammar, dangling referents, undefined first-use acronyms, raw LaTeX escapes, repetition, or truncation; pure whitespace padding alone does not disqualify). Return a single JSON object with all 10 flags, \textup{\texttt{FAITHFUL}}, \textup{\texttt{USABLE}}, and a one-sentence \textup{\texttt{reason}}.''}
+\end{itemize}%
+}
+\subsection*{Reproducing the paired analysis}
+\label{app:transitions}
+We matched Wave~1 ratings by draft and policy after excluding repeated anchors. For every pair, the input and output in Pass~2 match the texts scored in Pass~1. The input qualifies if both judges give it a 4. A revision must also pass both faithfulness checks. Figure~\ref{fig:gap} counts transitions across this threshold, not changes in mean score.
+
+\begin{table}[!ht]
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Input & DP & Full & Difference (95\% CI)\\
+\midrule
+Not ready (188) & 30 & 9 & $11.2~[6.4,16.5]$\\
+Ready (52) & 39 & 27 & $23.1~[7.7,40.4]$\\
+\bottomrule
+\end{tabular*}
+\caption{Qualifying revisions by initial readiness. Differences are DP minus Full in percentage points.}
+\label{tab:input_pairs}
+\end{table}
+Table~\ref{tab:input_pairs} groups texts by input readiness. In the first group, 23 drafts qualified only under DP and two only under Full. In the second, the counts were 17 and five. Of the losses under DP and Full, respectively, eight and 21 still passed both faithfulness checks.
+
+Within each group we resampled papers with replacement 10,000 times. We kept the two revisions together (seed 20261230). We report percentile intervals conditional on the recorded judgments. This exploratory analysis falls outside the 12 primary comparisons.
+
+\paragraph{Curve descriptions.}
+We chose \texttt{ECON\_FIN\_0020\_H2L} to illustrate a disagreement between the two criteria. Both judges gave the input and verified text a 2. Each gave the direct polish a 4. Both accepted the two revisions as faithful. The following excerpts describe the same curves.
+
+\emph{Input.} Beginning at 0, the green curve peaks at u=0.4 and returns to 0. The orange curve starts at 0, peaks at u=0.6, and returns to 0.
+
+\emph{Full.} The green curve starts at 0, reaches a peak at u=0.4, and then goes back to 0. The orange curve starts at 0, peaks at u=0.6, and returns to 0.
+
+\emph{Direct polishing.} Similarly, the green curve rises from 0 to a peak at u=0.4 before returning to 0, while the orange curve starts at 0, peaks at u=0.6, and returns to 0.
+
+\onecolumn
+
+\section{Additional Results and Source Wording}
+\label{app:detail}
+The tables give the estimates behind Figure~\ref{fig:intervals}, the two clinical examples, and the error breakdown.
+\begin{table}[!ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.1pt}
+\begin{tabular}{@{}lrrrrlll@{}}
+\toprule
+Stratum ($n$) & Qual. & Pub. & Faith. & No new & $\Delta$Qual.\ vs.\ in. & $\Delta$Faith.\ vs.\ MaxH & $\Delta$Faith.\ vs.\ DP \\
+\midrule
+Polished drafts (120) & 2.588 & 48.3 & 94.2 & 26.7 & $+0.058$ $[-0.037, +0.158]$ & $+8.3$ $[+0.8, +15.8]$ & $+3.3$ $[-3.3, +10.0]$ \\
+Outline drafts (120) & 2.638 & 42.5 & 92.5 & 17.5 & $-0.150$ $[-0.242, -0.062]$ & $+24.2$ $[+14.2, +34.2]$ & $+5.0$ $[-2.5, +12.5]$ \\
+\midrule
+Economics (60) & 2.708 & 46.7 & 91.7 & 23.3 & $-0.133$ $[-0.250, -0.017]$ & $+23.3$ $[+8.3, +38.3]$ & $+6.7$ $[-5.0, +18.3]$ \\
+Computer Science (60) & 2.592 & 48.3 & 93.3 & 16.7 & $+0.075$ $[-0.083, +0.233]$ & $+18.3$ $[+6.7, +30.0]$ & $+8.3$ $[-3.3, +20.0]$ \\
+Biomedicine (60) & 2.700 & 45.0 & 93.3 & 25.0 & $-0.058$ $[-0.167, +0.050]$ & $+11.7$ $[+0.0, +23.3]$ & $-1.7$ $[-6.7, +3.3]$ \\
+Stat.\ and Eng.\ (60) & 2.450 & 41.7 & 95.0 & 23.3 & $-0.067$ $[-0.217, +0.083]$ & $+11.7$ $[+0.0, +23.3]$ & $+3.3$ $[-5.0, +13.3]$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Exploratory stratified Full performance and paired differences.} Pub., Faith., No new, and $\Delta$Faith.\ report dual-rater percentages or percentage-point differences against Entailment-first (MaxH) and Direct polishing (DP) with 10,000-resample paired bootstrap 95\% intervals ($\Delta$Faith.\ vs.\ WoC is $+37.5$ to $+60.8$ points, full six-condition table in Appendix~\ref{app:paired}).}
+\label{tab:stratified_main}
+\end{table}
+\begin{table}[!ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{} p{0.17\textwidth} p{0.55\textwidth} >{\raggedright\arraybackslash}p{0.22\textwidth} @{}}
+\toprule
+Case and ID & Verbatim Sentence Comparison & Dual-Rater Outcome \\
+\midrule
+Verified success \newline (\texttt{BIOMED\_0161\_G}, \newline 0 fallbacks, \newline $R{=}25.5\%$) &
+\textit{Source} \emph{``Across both univariate and multivariable specifications, the odds ratio (95\% confidence interval) associated with BYD was 0.86 (0.84, 0.87), p < 0.001, indicating a consistent inverse association with HE.''} \newline
+\textit{Without critic} \emph{``The association between BYD and HE was consistently negative in both the univariate (odds ratio (95\% confidence interval) = 0.86 (0.84, 0.87), p < 0.001) and multivariable models.''} \newline
+\textit{Full} \emph{``The odds ratio (95\% confidence interval) of BYD was 0.86 (0.84, 0.87), p < 0.001 in both univariate and multivariable models, indicating a consistent inverse association with HE.''} &
+Without critic is unfaithful to both raters (misbinds $0.86$ to univariate only, Pass~1 scores 3 and 3). \newline Full is faithful with no new defects and directly usable (Pass~1 scores 4 and 4). \\
+\midrule
+Joint rejection \newline (\texttt{BIOMED\_0122\_H2L}, \newline 1 of 11 fallback, \newline $R{=}40.5\%$) &
+\textit{Machine draft (Methods)} \emph{``Based on the Z test, odds ratio (OR) and 95\% CI were used to demonstrate the association of NNMT expression with CP. A significant association of NNMT expression with survival or CP of human cancers was indicated by P < 0.05 in the Z test.''} \newline
+\textit{Full} \emph{``The association of NNMT expression with CP was demonstrated by odds ratio (OR) and 95\% CI based on the Z test. The Z test indicated that NNMT expression was significantly associated with survival or CP of human cancers (P < 0.05).''} &
+Both judges read the source as defining a significance criterion and the rewrite as adding a finding (E8, hard, Pass~1 scores 2 and 2). The source wording also allows a result interpretation. Full passed Stages~1--3. \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Source and rewrite excerpts} from pre-November 2022 arXiv (\texttt{BIOMED\_0161\_G}) and EuropePMC CC-BY (\texttt{BIOMED\_0122\_H2L}) clinical biomedicine drafts in the 240-draft paired blind evaluation (paragraph masked edit rate $R$), with the corresponding Wave~1 model ratings.}
+\label{tab:qual_cases}
+\end{table}
+\begin{table}[!ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+Cat. & WoC & MaxH & DP & Full & W$-$L & $p_{\text{Holm}}$ \\
+\midrule
+\texttt{E1} Num. & 3 (10) & 1 (2) & 0 (0) & 0 (0) & $3{-}0$ & $.750$ \\
+\texttt{E2} Sign & 0 (0) & 0 (0) & 0 (0) & 0 (0) & $0{-}0$ & $1.00$ \\
+\texttt{E3} Bind. & 13 (27) & 5 (17) & 2 (2) & 1 (3) & $12{-}0$ & $.003$ \\
+\texttt{E4} Dir. & 1 (2) & 2 (3) & 0 (0) & 0 (0) & $1{-}0$ & $1.00$ \\
+\texttt{E5} Scope & 51 (85) & 5 (13) & 4 (8) & 2 (8) & $50{-}1$ & ${<}10^{-12}$ \\
+\texttt{E6} Cause & 16 (24) & 3 (7) & 1 (2) & 1 (2) & $16{-}1$ & $.002$ \\
+\texttt{E7} Cite & 4 (6) & 0 (0) & 0 (2) & 0 (1) & $4{-}0$ & $.500$ \\
+\texttt{E8} Add. & 22 (37) & 2 (2) & 0 (1) & 1 (3) & $22{-}1$ & ${<}10^{-4}$ \\
+\texttt{E9} Omit. & 10 (20) & 0 (0) & 0 (0) & 0 (0) & $10{-}0$ & $.010$ \\
+\texttt{E10} Hedge & 22 (37) & 15 (18) & 7 (17) & 3 (7) & $22{-}3$ & $.001$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Exploratory Pass~2 error counts across 240 drafts.} Cells show dual-rater (and either-rater) counts for Without critic (WoC), Entailment-first (MaxH), Direct polishing (DP), and Full (Stage~1+3 matches Full within 1 dual-rater count on every category), with discordant reductions W$-$L and exploratory 10-test Holm-adjusted $p_{\text{Holm}}$ from WoC to Full (separate from the 12 paired tests).}
+\label{tab:error_taxonomy}
+\end{table}

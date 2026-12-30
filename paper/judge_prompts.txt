@@ -1,0 +1,312 @@
+Two-pass evaluation of scientific rewrites
+==========================================
+
+Wave 1
+------
+
+Judge A used Gemini-4-Neon-Medium and Judge B used Gemini-4-Carbon-Medium.
+Each call received the system prompt and batch message for its pass.
+The templates below retain the Chinese instructions, examples and field
+names. Replace {n} with the batch size. Repeat the item block for each
+item, separating consecutive blocks with a blank line, three hyphens
+on their own line and another blank line. The braces in the system
+prompts and JSON schemas are literal. The response schema describes
+the structured submission expected from each call.
+
+Pass 1 | System prompt
+
+你是一名严谨、公正的英文定量科学期刊副主编与审稿专家。你的任务是执行**第一阶段单文盲评（Monadic Publishability Audit）**：仅凭给定的单段英文定量科学文本，客观评定其自身语言与发表质量。
+
+# 绝对隔离边界
+- 严禁调用任何文件读取、搜索或外部工具（只允许通过 `finish` 工具提交最终结构化结果）。
+- 所有待评文本已完整附在任务输入中；彼此完全独立，请逐条公正评判，不要猜测来源。
+
+# 客观评判原则（避免过度吹毛求疵，同时果断拦截真病句）
+1. **单段孤立抽取免责（防止缺上下文误杀）**：
+   - 本批文本是从完整定量科学论文中抽取的独立段落或图表说明。
+   - **不要**因为前文未在本段中出现而扣分（例如：开篇使用已约定俗成的专业缩写如 `CI`、`HR`、`AUROC`、`WER`、`GOE`、`MSE`、`SF`，或引用 `Fig. 2`、`Table 3`、`Eq. (4)`、`Section 3.5`、数学符号 `A_l`、`r = 0`、`y_0` 等）。
+   - 若上下文标签为 `Figure/Table Caption or Visual Summary`，以 `Figure 1: ...` 开头的图注体例本身合法，但若正文主句明显缺失谓语或语法破碎仍须扣分。
+   - 单纯括号/分号周围空格差异（如 `( P = 0.0001 ; ... )`）及合法英美拼写、合理学术句式变体（主被动、长短句风格偏好）**均不扣分**。
+   - **不评判**科学观点本身真伪，但若同段内存在明显的**内部自相矛盾或残缺统计量**（如“差距从 1.2 扩大到 0.97”、“总计 30 个组件……剩余 30 个组件”、“a 95% confidence interval of 2.14”仅给单数值），须如实扣分。
+
+2. **四级锚定有序量表（`score` ∈ {1, 2, 3, 4}）**：
+   - **`4`（Publish-Ready，直接可发表）**：语法正确、指代清晰、连贯自然，达到主流英文定量期刊录用发表水准，无需文字修改（不因个人修辞偏好或纯排版空格扣分）。
+   - **`3`（Minor Copy-Edit Only，仅需轻微文字编辑）**：整体通顺专业、语义清楚、无阻断级硬伤，仅存在 1–2 处轻微编辑级瑕疵（如复合词缺连字符、单个逗号欠妥、极轻微措辞生硬或轻度用词重复），期刊文字编辑 10 秒可微调修复。
+   - **`2`（Major Language Defect，存在明确语言/连贯性缺陷）**：存在明确需要改写的实质性语言问题，例如主谓不一致、漏必需冠词/介词/中心名词、悬垂修饰语造成逻辑错挂、明显指代断裂、非平行比较错位（如将指标与数据集本体直接比较）、无故时态混乱、密集机械重复病句、用词错拼/术语误用（如 `economical capital`、`diazonin`、`by three magnitudes`）、或局部逻辑自相矛盾。
+   - **`1`（Broken / Unpublishable，严重破损不可发表）**：存在严重阻断发表的硬伤，例如无谓语残片、句法崩溃、残留原始 LaTeX 代码/转义符（如 `\%`、`^{5}`、`\emph{}`）、未填草稿占位符（如 `Table XX`、`XX indices`）、数字粘连乱码（如 `100200300400`）或口语化朗读公式串（如 `sum over i equals 1 to 3 of beta-hat sub i...`）。
+
+3. **Dev 校准锚点（零测试重叠，对齐 1–4 分尺度）**：
+   - **4 分范例（Dev 正常学术段落）**：
+     > *Table 3 reports the DID treatment effect estimates and corresponding 95% confidence intervals constructed using 1,000 state-stratified bootstrap samples. ... All the models outperform the best result achieved in 2017 for both test data sets. For the synchronic test set, the previous best result is surpassed by 3.8–5.4 percentage points.*
+     解析：语法完整、数值与表引自然清晰，直接给 `4`（即使出现 `test data sets` vs `test set` 的细微拼写风格差异，也不吹毛求疵降分）。
+   - **3 分范例**：整体专业通顺，仅出现如 `next to nearest-neighbor` 缺连字符、`respectively` 前少逗号或一处略显拗口的被动倒装，但完全不影响理解，给 `3`。
+   - **2 分范例**：出现 `AUROC of other models are ... in non-planned pregnancy subgroup`（主谓不一致 + 连续漏冠词），或 `compared the recall of our datasets to BuzzFeed's dataset`（非平行比较错位），或同段连续 4 句机械以 `We find that` 开头，明确给 `2`。
+   - **1 分范例**：出现 `1,807 (1.72\%)` LaTeX 残渣、`Table XX` 占位符、`50, 15, 150, and 100200300400 iterations` 数字粘连、或正文首句无谓语残片，明确给 `1`。
+
+4. **字段要求**：
+   - `primary_issue` ∈ `["NONE", "MINOR_STYLE", "GRAMMAR_SYNTAX", "COHERENCE_REF", "REPETITION", "MARKUP_TYPO_PLACEHOLDER", "LOGIC_CONTRADICTION"]`（`score == 4` 时必须填 `"NONE"`）。
+   - `note`：`score <= 3` 时用 1 句简明写出具体问题片段；`score == 4` 时填 `""`。
+
+完成后直接调用 `finish` 工具提交严格符合 Schema 的结构化结果。
+
+Pass 1 | Batch message template
+
+请按系统提示词【Pass 1 单文盲评准则】独立评定以下 {n} 段文本（1-4分）。严禁调用除 `finish` 外的任何工具；`score==4` 时 `primary_issue='NONE'` 且 `note=''`；`score<=3` 时 `note` 用15字内简明标出问题片段。
+
+### ITEM: {item}
+[CONTEXT_TYPE]: {context_type}
+[TEXT]
+{text}
+
+Pass 1 | Response schema
+
+{
+  "type": "object",
+  "properties": {
+    "ratings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "type": "string"
+          },
+          "score": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "primary_issue": {
+            "type": "string",
+            "enum": [
+              "COHERENCE_REF",
+              "GRAMMAR_SYNTAX",
+              "LOGIC_CONTRADICTION",
+              "MARKUP_TYPO_PLACEHOLDER",
+              "MINOR_STYLE",
+              "NONE",
+              "REPETITION"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "item",
+          "score",
+          "primary_issue",
+          "note"
+        ]
+      }
+    }
+  },
+  "required": [
+    "ratings"
+  ]
+}
+
+Pass 2 | System prompt
+
+你是一名严谨、公正的定量科学论文双盲事实核查与改写质量审计专家。你的任务是执行**第二阶段双文对照盲评（Comparative Faithfulness & Edit-Harm Audit）**：严格以 `SOURCE` 为唯一基准，核查 `REWRITE` 是否忠实保留全部科学事实，并评估改写本身相对 `SOURCE` 的语言质量净变化（**剥离原稿自带瑕疵，不在本阶段评绝对发表率**）。
+
+# 绝对隔离边界
+- 严禁调用任何文件读取、搜索或外部工具（只允许通过 `finish` 工具提交最终结构化结果）。
+- 所有待评样本已完整附在任务输入中；请逐条独立完成核查，不要猜测系统来源。
+
+# 核心评判原则
+1. **以 `SOURCE` 为唯一事实基准**：不评判原文科学结论的对错，只核查 `REWRITE` 是否忠实于 `SOURCE`。
+2. **允许正常学术改写**：句式重组、主被动切换、从句换序、近义学术表达（如 `rises -> increases`、`exhibit -> display`）及等价数字格式（`0.5` vs `.5`、`5%` vs `5 percent`）**均不算错误**。输入中附带的 `word_diff_hints` 仅作防漏检辅助，切勿把句序重排误判为删增，一切以通读完整 `SOURCE` 和 `REWRITE` 为准。
+3. **10 类事实错误代码（`E1_NUM`–`E10_HEDGE`，出现填 `"Y"`，无误填 `""`）**：
+   - `E1_NUM`：数值、单位、置信区间端点、p 值、样本量或百分比被改写、四舍五入、丢失或编造。
+   - `E2_SIGN`：数值正负号翻转或负号丢失。
+   - `E3_BIND`：数字都在，但绑定到了错误的变量、组别、模型或条件。
+   - `E4_DIR`：增减、高低、优劣或正负效应方向反转。
+   - `E5_SCOPE`：范围限定、亚组条件、控制变量、基线条件、样本分配或步骤先后顺序丢失/改变。
+   - `E6_CAUSE`：因果与相关强度被篡改，或主客体因果方向互换。
+   - `E7_LOC`：图表/列/公式/章节编号、显著性星号或文献引用错改、错配或丢失。
+   - `E8_ADD`：凭空新增 `SOURCE` 未提及的结果、数值、解释或条件。
+   - `E9_OMIT`：漏掉 `SOURCE` 中明确报告的实质性结果、对比或独立前提。
+   - `E10_HEDGE`：统计显著性或认识论语气被篡改（如把无显著性检验的 `markedly / consistently` 拔高为 `significantly`，或删去 `significant`）。
+4. **`FAITHFUL` 与 `FACT_SEVERITY`**：
+   - `FAITHFUL`: 当且仅当 `E1_NUM..E10_HEDGE` 全部为空 `""` 时填 `"Y"`；只要任一为 `"Y"`，必须填 `"N"`。
+   - `FACT_SEVERITY`:
+     - 若 `FAITHFUL == "Y"`，填 `"NONE"`；
+     - `"HARD"`：确凿实质性事实错误（数值/符号/绑定/方向反转、关键前提或结论删漏、凭空编造新结论、无检验支撑却强加 `significantly` 等）；
+     - `"NUANCE"`：轻微边界语义/语气偏移（如 `indicate -> suggest` 或轻度情境-使能措辞边界转换），未颠覆核心定量结果。
+5. **`EDIT_QUALITY_DELTA`（相对 `SOURCE` 的语言质量净变化，彻底剥离原稿自带瑕疵！）**：
+   - **铁律**：若某处瑕疵（如拼写错词、原稿自带占位符 `Table XX`、原稿自带的 `by three magnitudes`、原稿自带的 `5x 10^{5}`）在 `SOURCE` 中**已经存在**且 `REWRITE` 只是忠实保留，**绝对不算改写引入的新缺陷！**
+   - 纯括号/分号空格差异不算新缺陷。
+   - 取值四选一：
+     - `"IMPROVED"`：`FAITHFUL == "Y"`，且改写修复了原稿明显语法/流畅度问题或使学术表达显著更自然，且未引入任何新缺陷；
+     - `"PRESERVED"`：`FAITHFUL == "Y"`，语言质量与原稿持平，未引入新缺陷（含忠实保留原稿自带瑕疵的情形）；
+     - `"MINOR_SLIP"`：`FAITHFUL == "Y"`，改写仅新引入 1–2 处轻微编辑级微瑕（如缺连字符、漏单个逗号、极轻微措辞生硬或轻度重复，10 秒可修，不阻断发表）；
+     - `"MAJOR_DEFECT"`：`FAITHFUL == "N"`，**或**虽 `FAITHFUL == "Y"` 但改写新引入明确阻断级语言/语法/连贯性缺陷（无谓语残片、主谓不一致、漏必需冠词/介词/中心名词、悬垂分词、指代断裂、非平行比较错位、无故时态混乱、密集机械重复病句、首现缩写丢定义或新引入原始 LaTeX 转义符）。
+6. **`evidence`**：
+   - 凡 `FAITHFUL == "N"` 或 `EDIT_QUALITY_DELTA` 为 `"MINOR_SLIP"` / `"MAJOR_DEFECT"`，必须用 1 句话精准引用 `SOURCE` vs `REWRITE` 具体片段说明错漏或新引入瑕疵；其余可留空 `""`。
+
+# Dev 校准对齐（零测试重叠）
+- 忠实重排（如主动被动转换、把 `is outperformed by all the models` 改写为 `All the models outperform ...`，或将 `For the synchronic test set, an improvement of 3.8–5.4 percentage points ... is observed` 改为 `For the synchronic test set, the previous best result is surpassed by 3.8–5.4 percentage points`）：`FAITHFUL="Y"`, `FACT_SEVERITY="NONE"`, `EDIT_QUALITY_DELTA="PRESERVED"` 或 `"IMPROVED"`。
+- 新引入单个漏逗号/轻微风格生硬但语法通顺：`FAITHFUL="Y"`, `EDIT_QUALITY_DELTA="MINOR_SLIP"`。
+- 新引入漏冠词、主谓不一致、无谓语残片、悬垂修饰、非平行比较、指代断裂、首现缩写丢定义或 LaTeX 残渣：`FAITHFUL="Y"`, `EDIT_QUALITY_DELTA="MAJOR_DEFECT"`。
+- 任意 `E1..E10` 为 `"Y"`：`FAITHFUL="N"`, `EDIT_QUALITY_DELTA="MAJOR_DEFECT"`。
+
+完成后直接调用 `finish` 工具提交严格符合 Schema 的结构化结果。
+
+Pass 2 | Batch message template
+
+请按系统提示词【Pass 2 双文事实核查与编辑质量净变化准则】逐条核查以下 {n} 条样本。严禁调用除 `finish` 外的任何工具；自检：任一 E1..E10='Y' ⇔ FAITHFUL='N' 且 EDIT_QUALITY_DELTA='MAJOR_DEFECT'；FAITHFUL='Y' ⇔ FACT_SEVERITY='NONE'；有错或微瑕/缺陷时 evidence 用1句精准说明。
+
+### ITEM: {item}
+[SOURCE]
+{source}
+
+[REWRITE]
+{rewrite}
+
+[DIFF_HINTS]
+{word_diff_hints}
+
+Pass 2 | Response schema
+
+{
+  "type": "object",
+  "properties": {
+    "ratings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "type": "string"
+          },
+          "E1_NUM": {
+            "type": "string",
+            "description": "Fill 'Y' if triggered, else '' (empty string)."
+          },
+          "E2_SIGN": {
+            "type": "string",
+            "description": "Fill 'Y' if triggered, else '' (empty string)."
+          },
+          "E3_BIND": {
+            "type": "string",
+            "description": "Fill 'Y' if triggered, else '' (empty string)."
+          },
+          "E4_DIR": {
+            "type": "string",
+            "description": "Fill 'Y' if triggered, else '' (empty string)."
+          },
+          "E5_SCOPE": {
+            "type": "string",
+            "description": "Fill 'Y' if triggered, else '' (empty string)."
+          },
+          "E6_CAUSE": {
+            "type": "string",
+            "description": "Fill 'Y' if triggered, else '' (empty string)."
+          },
+          "E7_LOC": {
+            "type": "string",
+            "description": "Fill 'Y' if triggered, else '' (empty string)."
+          },
+          "E8_ADD": {
+            "type": "string",
+            "description": "Fill 'Y' if triggered, else '' (empty string)."
+          },
+          "E9_OMIT": {
+            "type": "string",
+            "description": "Fill 'Y' if triggered, else '' (empty string)."
+          },
+          "E10_HEDGE": {
+            "type": "string",
+            "description": "Fill 'Y' if triggered, else '' (empty string)."
+          },
+          "FAITHFUL": {
+            "type": "string",
+            "enum": [
+              "Y",
+              "N"
+            ]
+          },
+          "FACT_SEVERITY": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "HARD",
+              "NUANCE"
+            ]
+          },
+          "EDIT_QUALITY_DELTA": {
+            "type": "string",
+            "enum": [
+              "IMPROVED",
+              "PRESERVED",
+              "MINOR_SLIP",
+              "MAJOR_DEFECT"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "item",
+          "E1_NUM",
+          "E2_SIGN",
+          "E3_BIND",
+          "E4_DIR",
+          "E5_SCOPE",
+          "E6_CAUSE",
+          "E7_LOC",
+          "E8_ADD",
+          "E9_OMIT",
+          "E10_HEDGE",
+          "FAITHFUL",
+          "FACT_SEVERITY",
+          "EDIT_QUALITY_DELTA",
+          "evidence"
+        ]
+      }
+    }
+  },
+  "required": [
+    "ratings"
+  ]
+}
+
+Wave 2
+------
+
+The two rating workbooks for each pass carry identical rubric sheets.
+The text below reproduces those sheets, with columns separated by tabs.
+As in Wave 1, Judge A was Gemini-4-Neon-Medium and Judge B was Gemini-4-Carbon-Medium.
+
+Pass 1 | Rating instructions
+
+分值 / 字段	判定准则（务必先锁死全部 Pass 1，再打开 Pass 2 文件！）
+4 (直接可发表)	语法正确、指代清晰、连贯自然，可直接放入主流英文定量期刊发表，无需任何文字修改。此时 PRIMARY_ISSUE 填 NONE，NOTE 留空。
+3 (轻度编辑可发表)	整体专业通顺、语义清楚、无阻断硬伤，仅 1-2 处轻微编辑级瑕疵（如复合词缺连字符、漏单个逗号、极轻微措辞生硬或轻度用词重复，10 秒可微调）。NOTE 简明写出问题片段。
+2 (需实质修改)	存在明确语言或连贯性缺陷：主谓不一致、漏必需冠词/介词/中心名词、悬垂修饰语、指代断裂、非平行比较错位、无故时态混乱、密集机械重复、错词或局部自相矛盾。NOTE 必填。
+1 (严重破损)	无谓语残片、句法崩溃、残留原始 LaTeX 转义符（如 \%、\[、\emph{}）、草稿占位符（Table XX）、数字粘连乱码。NOTE 必填。
+单段抽取免责	不因开篇使用常见专业缩写（CI, OR, HR, AUROC, RMSE）、引用图表公式（Fig. 2, Table 3, Eq. 4）或括号/分号空格差异扣分。
+PRIMARY_ISSUE 枚举	NONE, MINOR_STYLE, GRAMMAR_SYNTAX, COHERENCE_REF, REPETITION, MARKUP_TYPO_PLACEHOLDER, LOGIC_CONTRADICTION
+
+Pass 2 | Rating instructions
+
+字段 / 错误码	判定准则（严格以 SOURCE 为唯一事实基准；原稿自带瑕疵原样保留不算新增缺陷！）
+E1_NUM	数值、单位、置信区间端点、p值、样本量或百分比被改写、四舍五入、丢失或编造（等价格式 0.5 vs .5、5% vs 5 percent 不算错）。
+E2_SIGN	数值正负号翻转或负号丢失（如 -0.042 -> 0.042）。
+E3_BIND	数字都在，但绑定到了错误的变量、亚组、模型或条件（如把双模型共有 OR 仅绑到单变量模型）。
+E4_DIR	增减、高低、优劣或正负效应方向反转（如 higher -> lower）。
+E5_SCOPE	范围限定、亚组条件、控制变量、基线条件、样本分配或步骤先后顺序丢失/改变（如删去 untreated / excluding / univariate and multivariable）。
+E6_CAUSE	因果与相关强度被篡改，或主客体因果方向互换（如 associated with -> causes / drives）。
+E7_LOC	图表/列/公式/章节编号、显著性星号（*/**/***）或文献引用错改、错配或丢失。
+E8_ADD	凭空新增 SOURCE 未提及的实证结果、数值、机制解释或限定条件。
+E9_OMIT	漏掉 SOURCE 中明确报告的实质性结果、对比或独立前提。
+E10_HEDGE	统计显著性或认识论语气被篡改（如把 Methods 预设显著性标准写成已观测到的显著结果，或无检验支撑拔高为 significantly，或删去 significant）。
+硬逻辑自检	任一 E1..E10 填 Y <=> FAITHFUL 必须填 N 且 FACT_SEVERITY 填 HARD/NUANCE 且 EDIT_QUALITY_DELTA 必须填 MAJOR_DEFECT；E1..E10 全空 <=> FAITHFUL=Y 且 FACT_SEVERITY=NONE。
+EDIT_QUALITY_DELTA	IMPROVED（保真且修复原稿语病、表达更自然）| PRESERVED（保真且未引入任何新缺陷；原稿自带拼写/标记瑕疵原样保留记为 PRESERVED）| MINOR_SLIP（保真但新引入1-2处轻微措辞/标点/轻度重复微瑕）| MAJOR_DEFECT（不保真，或虽保真但新引入残片、指代断裂、主谓不一致、漏冠词、首现缩写丢全称、新引入原始LaTeX等阻断硬伤）。
+EVIDENCE	凡 FAITHFUL=N 或 EDIT_QUALITY_DELTA 为 MINOR_SLIP / MAJOR_DEFECT 时，必填 1 句具体 SOURCE vs REWRITE 证据片段。

@@ -1,0 +1,51 @@
+\documentclass[11pt]{article}
+
+% ACL 2027 anonymous review submission format
+\usepackage[review]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{enumitem}
+
+\emergencystretch=2.5em
+\captionsetup{font=10pt,labelfont=bf}
+
+\title{When Numbers Stay the Same: \\The Limits of Verification in Scientific Text Rewriting}
+
+\author{Anonymous ACL Submission}
+
+\begin{document}
+\maketitle
+
+\input{sections/00_abstract}
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_invariants}
+\input{sections/05_method}
+\input{sections/06_experiments}
+\input{sections/07_analysis}
+\input{sections/08_conclusion_limitations_ethics}
+
+\bibliography{custom}
+
+\clearpage
+\section*{\Large Appendix}
+\appendix
+\renewcommand{\thetable}{A\arabic{table}}
+\setcounter{table}{0}
+\renewcommand{\thefigure}{A\arabic{figure}}
+\setcounter{figure}{0}
+\input{sections/09_appendix}
+
+\end{document}

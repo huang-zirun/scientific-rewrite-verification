@@ -1,0 +1,65 @@
+\section{Analysis}
+\label{sec:analysis}
+The curve descriptions raise a question about selection. Which alternatives did the verifier rule out, and when did it keep the original wording? We trace those decisions across the full sample.
+
+\subsection{Entailment on Generated Candidates}
+
+The entailment filter passes most candidates to the critic. Of 4,962 candidates that clear the rules, it rejects 104. The critic, run separately without the filter, judges 71 of those unfaithful. Those rejections capture only 4.3\% of the errors identified by the critic (Table~\ref{tab:s2_natural_md}).
+
+The scores cluster near 0.99 regardless of the critic's verdict. Raising the threshold to 0.99 catches 43.4\% of the candidates it judges unfaithful, but also discards 24.5\% of those it accepts as faithful (Figure~\ref{fig:tradeoff}).
+
+On development pairs, adaptation raised unidirectional AUROC from 0.913 to 0.998. The bidirectional score reached only 0.638 on generated candidates against the critic's labels. Scoring direction and reference labels also changed, so the comparison cannot isolate the effect of the new inputs.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.97\linewidth]{figures/paired_intervals.pdf}
+\caption{Faithfulness difference in percentage points (Full minus comparator). Lines show paired 95\% bootstrap intervals for each drafting regime ($n=120$) and discipline ($n=60$). All intervals against direct polishing include zero. The left panel compares across rating waves. Subgroup comparisons are exploratory.}
+\label{fig:intervals}
+\end{figure*}
+
+\subsection{The Role of Selection and Fallback}
+Full and entailment-first selection (MaxH) have similar mean edit rates (35.2\% and 36.3\%). Yet 39 more drafts pass the faithfulness check under Full (adjusted $p<.0001$). The same two judges rated Full in Wave~1 and most MaxH outputs in Wave~2. Their decisions sometimes changed on identical pairs, so scoring differences may contribute to the gap.
+
+\begin{table}[!t]
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Full action & Drafts & Net gain & Share\\
+\midrule
+Selection only & 118 & $+5$ & 13\%\\
+Retry or swap$^*$ & 32 & $+6$ & 15\%\\
+Any fallback & 90 & $+28$ & 72\%\\
+\midrule
+All & 240 & $+39$ & 100\%\\
+\bottomrule
+\end{tabular*}
+\caption{Where the faithfulness difference arises. Net gain counts faithful drafts under Full minus MaxH. Share divides each net gain by 39. $^*$Includes retries or paragraph intervention without fallback. The comparison spans waves. The grouping by Full's actions is exploratory.}
+\label{tab:actions}
+\end{table}
+
+Full retains just 7.9\% of sentence units, yet it leaves at least one sentence intact in 90 of 240 drafts. They account for 28 of the 39 net gains over MaxH (Tables~\ref{tab:actions} and~\ref{tab:mech_and_src}). The grouping is exploratory. The verifier itself chooses where to fall back. A causal test would compare each retained sentence with the best revision from the same pool.
+
+\paragraph{Ranking approved alternatives.}
+Even among approved sentences, the ranking rule matters. Choosing the least edited candidate over the most edited would change 832 of 1,316 selections. Mean edit rate would fall from 40.8\% to 31.2\% at the same mean entailment score (Appendix~\ref{app:verifier_training}).
+
+\subsection{Ablation of Verification Components}
+
+\paragraph{Removing the entailment filter.}
+Skipping Stage~2 leaves 183 outputs identical. They reuse Wave~1 ratings. For the other 57, we compare Full in Wave~1 with Stage~1+3 in Wave~2. Equal totals hide changes in which texts pass. Each policy wins four pairs on faithfulness and five on the joint criterion (Table~\ref{tab:holm12}).
+
+Allowing light copy-editing breaks the tie. Without the filter, 113 drafts are faithful and publishable, compared with 102 under Full (adjusted $p=.030$). The gap appears in the standalone ratings (Table~\ref{tab:diff57_breakdown}). For all 57 drafts where the outputs differ, the policy and the rating wave change together. We therefore cannot attribute the gap to removing the filter alone.
+
+\paragraph{Removing the critic policy.}
+Without the critic, the ranking rule rewards larger edits and the system loses the option to request a critic-guided retry. Even among the 118 drafts where Full only selects candidates, 44 faithfulness disagreements favor Full and four favor WoC (Table~\ref{tab:mech_and_src}). Thus fallback cannot account for the entire difference. This subset depends on Full's actions, and the comparison still combines screening with ranking.
+
+\subsection{Cross-Discipline and Draft-Level Variation}
+
+Across disciplines, the pattern depends on the comparator (Figure~\ref{fig:intervals}). In the exploratory cross-wave comparison, Full has higher observed faithfulness than MaxH in every discipline. The gap is also larger for outline drafts than for polished drafts. Against direct polishing, all six intervals include zero.
+
+How much further editing the author will accept can even change the ranking. On the 50 Gemini outline drafts, Full slightly leads direct polishing when light edits are allowed (56\% versus 50\% faithful and publishable), yet trails when the author needs text ready for verbatim use (32\% versus 42\%).
+
+\subsection{Sensitivity to the Evaluation Protocol}
+\label{sec:twosided}
+The gap persists with one judge. Judge~A rated 48 verified rewrites and 87 direct polishes both faithful and ready (Table~\ref{tab:per_rater_paired}). Asking about fluency and faithfulness in a single prompt gave a near tie (224 versus 226). The scale also changed, so we cannot isolate the effect of reading order.
+
+Adding an authorship criterion reverses the lead of direct polishing on faithful, publishable prose (Table~\ref{tab:joint_audit}). We report this separately because a detector responds to cues about who wrote the text (Appendix~\ref{app:detectors}).

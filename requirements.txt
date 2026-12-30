@@ -1,0 +1,24 @@
+# Core CPU verification, blind-eval scoring, and table reproduction
+numpy>=1.26
+openpyxl>=3.1
+
+# Optional: statistical tests & plotting
+scipy>=1.11
+matplotlib>=3.8
+pandas>=2.1
+pyarrow>=14.0
+scikit-learn>=1.4
+
+# Optional: remote API clients (only if re-running live critic/baseline generation)
+openai>=1.0
+requests>=2.31
+python-dotenv>=1.0
+
+# Optional: local model inference / training (NOT required for CPU table/rating verification)
+# torch>=2.3
+# transformers>=4.44
+# peft>=0.12
+# datasets>=2.20
+# bert-score>=0.3.13
+# mlx>=0.20          # Apple Silicon only
+# mlx-lm>=0.20       # Apple Silicon only

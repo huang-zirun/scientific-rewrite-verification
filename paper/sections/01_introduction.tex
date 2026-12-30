@@ -1,0 +1,34 @@
+\section{Introduction}
+\label{sec:intro}
+\begin{figure}[!b]
+\centering
+\begin{minipage}{.98\linewidth}
+\raggedright\color[HTML]{223343}
+\hrule height .8pt\medskip
+{\bfseries Machine draft (Methods)}\par
+A significant association of NNMT expression with survival or CP of human cancers \textcolor[HTML]{235D7E}{\emph{was indicated by}} \mbox{P < 0.05} in the \mbox{Z test}.\par
+\medskip\hrule\medskip
+{\bfseries Verified rewrite}\par
+The Z test \textcolor[HTML]{994522}{\emph{indicated that}} NNMT expression was significantly associated with survival or CP of human cancers (\mbox{P < 0.05}).\par
+\medskip\hrule height .8pt
+\end{minipage}
+\caption{Both model judges read the draft as specifying a criterion and the rewrite as reporting a finding. The draft could also describe a result. All eleven numerical expressions in the paragraph remain in order.}
+\label{fig:rule}
+\end{figure}
+
+Did the study find a significant association? The machine draft in Figure~\ref{fig:rule} leaves room for doubt. The rewrite gives a definite answer. It passed every stage of our verifier.
+
+Researchers use language models to edit manuscripts~\citep{liang2023gpt,saha-feizi-2025-almost}. A change of a few words may barely affect a similarity score~\citep{zhang2020bertscore}. Here it could lead a reader to cite an ambiguous passage as evidence of a finding.
+
+Many editors can both flag an error and propose a correction~\citep{gao-etal-2023-rarr,madaan2023selfrefine}. A faithful output tells us little about how the editor protected the claim. Did it repair an error, choose a better candidate, or leave a difficult sentence alone?
+
+To distinguish these possibilities, we separate the decision to accept an edit from the act of writing it. A generator proposes revisions. The \emph{read-only} verifier can select a candidate, request alternatives, or keep the source. We record each decision.
+
+Keeping an awkward sentence preserves the claim but leaves work for the writer. Editing a clear sentence can create work. Across 240 machine-generated drafts, two Gemini judges assessed each text for verbatim use before comparing revisions with their sources for faithfulness.
+
+We make three contributions.
+\begin{itemize}[leftmargin=*,nosep]
+\item We characterize six properties of quantitative claims and examine shifts in scope and certainty that numerical matching misses.
+\item We trace how a read-only verifier selects or declines edits. Full verification clearly outperformed an edit-seeking policy without a critic on faithfulness. Its advantage over direct polishing remains uncertain.
+\item We pair each revision with its draft to track which texts meet both criteria. Full verification gained nine qualifying drafts and lost 25. Direct polishing gained 30 and lost 13.
+\end{itemize}

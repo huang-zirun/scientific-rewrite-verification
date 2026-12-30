@@ -1,0 +1,40 @@
+\section{Read-Only Verification Framework}
+\label{sec:method}
+The generator supplies all new wording. The verifier checks each candidate against the source at three levels of context, from numerical expressions to sentence meaning and paragraph coherence (Figure~\ref{fig:pipeline}). We track the candidates that survive each stage and the action that determines the final wording of each sentence.
+
+\subsection{Candidate Generation}
+\label{sec:rewriter}
+
+We adapt Qwen3-4B-Base~\citep{yang2025qwen3} via LoRA~\citep{hu2022lora} with plain tags (\texttt{<source\_\allowbreak text>}, \texttt{<target\_\allowbreak text>})~\citep{xu2026base}.
+For each human paragraph $y$, we elicit a draft $x$ from a frontier model and apply factual checks. We retain restructured pairs and train the generator to recover $y$ from $x$, mixing sentences and paragraphs under the loss
+\begin{equation}
+\label{eq:gen_loss}
+\mathcal{L}_{\text{gen}}(\theta) = -\sum_{t=1}^{T} \log P_{\theta}(y_t \mid x, y_{<t}).
+\end{equation}
+
+At inference time, we split paragraphs into sentence units $s_1, \dots, s_M$ while avoiding splits within decimals and abbreviations.
+Per unit, the generator samples $K{=}4$ initial candidates at ascending temperatures and draws $K_r{=}3$ additional samples upon any verification retry.
+
+\subsection{Deterministic Rule Filtering}
+\label{sec:tier1}
+
+Stage~1 asks whether the candidate retains the visible anchors of a claim. It normalizes some differences in notation and checks nonnumeric cues alongside the numbers. The paragraph check $I_{\rm inv}(u,v)$ normalizes minus signs. It compares numbers, units, signs and significance stars, along with document locators, citations and inline math. It also checks scope and negation markers and terms that express direction or causality. A verbatim fallback always passes. The later stages use context to check the referent of a number and the force of a qualification.
+
+At the sentence level, $I_{\rm cand}$ adds constraints on the word-count ratio ($0.70$--$1.32$) and masked edit rate ($R\geq0.08$). It also filters stock phrases and stray markup. Fewer than two survivors trigger a retry (Appendix~\ref{app:tier1}).
+
+\subsection{Bidirectional Entailment}
+\label{sec:tier2}
+
+Dropping a qualification can make a sentence assert more than its source supports. Omitting an estimate can make it assert less. We therefore test entailment in both directions. We adapt MiniCheck-DeBERTa-v3-Large~\citep{tang-etal-2024-minicheck,he2023debertav3} on a roughly balanced mix of valid and invalid pairs. To vary how much the wording changes, we introduce errors into either the source sentence or a paraphrase of it (Table~\ref{tab:dev_cross}). We also include unsupported claims.
+We freeze the lower backbone layers. We tune the upper transformer layers, relative norms, pooler and classification head using cross-entropy. Label smoothing gives the target $\tilde{q}_y{=}(1{-}\epsilon)\mathbb{I}[y{=}y^\ast]{+}\epsilon/2$ ($\epsilon{=}0.02$). The loss is
+\begin{equation}
+\label{eq:ent_loss}
+\mathcal{L}_{\text{ent}}(\phi) = -\!\sum_{y \in \{0,1\}}\! \tilde{q}_y \log P_{\phi}(y \mid u, v).
+\end{equation}
+Let $p_f$ and $p_b$ denote the predicted probabilities that source entails candidate and candidate entails source. Stage~2 keeps candidates passing Stage~1 with $\min(p_f,p_b)\geq0.50$. An empty survivor set $\mathcal V_{1,2}(s_m)$ triggers a retry through both stages. We also record $H=\frac{2p_{f}p_{b}}{p_f+p_b}$ to rank survivors.
+
+\subsection{Contextual Verification and Selection}
+\label{sec:decoding}
+An entailment score alone does not tell us whether the candidate reads well. At Stage~3a a reasoning model checks each survivor for faithfulness and grammatical academic English free of stray markup. Among candidates passing both checks ($\mathcal V_{\rm crit}$), the policy chooses the largest $R$ to encourage substantial revision. If none qualifies, it requests one lower-temperature batch. If that fails, it keeps $s_m$.
+
+Stage~3b checks the assembled paragraph for broken references, unexplained acronyms and problems with discourse flow. It can substitute a runner-up with one recheck or restore a source unit. If the paragraph fails $I_{\rm inv}$, the verifier restores source units cumulatively from the start and returns the first version that passes. If none passes, it returns the original paragraph. No draft required this last resort.

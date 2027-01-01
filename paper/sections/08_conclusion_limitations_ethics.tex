@@ -1,23 +1,18 @@
-\section{Discussion}
+\section{Conclusion and Discussion}
 \label{sec:discussion}
-The Methods draft in Table~\ref{tab:qual_cases} allows two readings. The verified revision commits to one. A verifier could check whether each passage explicitly reports a significant association. For the odds ratio in Figure~\ref{fig:rule}, the verifier could compare which models the estimate describes. A change in the answer would tell an editor where to look, even if every number matched.
-
-\paragraph{Where does verification help?}
-Scope errors show the largest gap. Both judges flagged them in 51 rewrites under the edit-seeking policy and two under full verification (Table~\ref{tab:error_taxonomy}). Ranking and fallback also differ, so we cannot isolate the critic's role. Against direct polishing, the 95\% interval for the faithfulness difference spans $-0.8$ to $+9.2$ points (Table~\ref{tab:per_rater_paired}).
-
-\paragraph{When should an editor leave a sentence alone?}
-Direct polishing led on prose alone. Checking the claims narrowed the gap (Table~\ref{tab:main_results}). An editor could first identify a specific problem, then compare each proposed fix with the original. Our paragraph ratings motivate this test but cannot tell us which individual sentence needed revision.
-
-Mean edit rates can hide these choices. Full and MaxH change similar amounts of text, yet Full keeps 115 source units and MaxH keeps 13.
-
-\paragraph{Separating generation from selection.}
-The repetition in the curve descriptions emerges across sentences. Did the generator offer a better alternative? Answering that question requires rating discarded candidates in context. If better prose routinely loses to a larger edit, the ranking rule deserves scrutiny. If no such candidate appears, selection alone cannot help.
-
-\section{Conclusion}
 \label{sec:conclusion}
-A rewrite can keep every number and still change what a reader can infer. The two judges rated substantially more rewrites faithful under full verification than under the edit-seeking policy without a critic. Whether full verification also improves faithfulness over direct polishing remains uncertain.
+Scientific text rewriting aims to communicate scientific claims more clearly while preserving their meaning.
+Our study shows that claim preservation, the extent of revision, and editorial gain play different roles in this process.
+Claim preservation constrains what can change, the extent of revision describes how much the wording changes, and improvement in writing quality reflects the benefit of revision.
+Even when two revisions preserve the same scientific claims, more extensive editing does not necessarily produce better writing.
 
-Direct polishing produced more rewrites that both judges rated faithful and ready for verbatim use. The advantage held both for drafts that initially needed editing and for those the judges had already rated ready. Of the 25 initially ready drafts that fell short after full verification, 21 still passed both faithfulness checks. Evaluating the prose before and after revision reveals a cost that a faithfulness check alone would miss.
+These observations further highlight the importance of assessing local edits in paragraph context.
+An expression suitable for an individual sentence may introduce repetition or disrupt the flow of the paragraph when combined with other sentences.
+Recording candidate selection, resampling, and source retention allows us to examine how revision decisions relate to the resulting expression.
+Future approaches to scientific text revision could first identify writing problems in the draft, then generate and compare alternative revisions within the paragraph context.
+
+Evaluation should therefore distinguish claim preservation, the extent of editing, and improvements in writing quality relative to the source.
+A useful revision addresses a writing problem while preserving the scientific claim, rather than simply changing more text.
 
 \FloatBarrier
 \section*{Limitations}

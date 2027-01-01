@@ -65,7 +65,8 @@ Tested corruptions include omitted minus signs ($-0.042^{***}$ to $0.042^{***}$)
 Prior to numerical token extraction, Unicode minus characters preceding digits are normalized, and citation plus table or figure spans are masked so publication years and locator indices stay separate from empirical estimates.
 Protected lexicons cover scope and control markers (\emph{non-}, \emph{untreated}, \emph{unconditional}, \emph{unsupervised}, \emph{zero-shot}, \emph{placebo}, \emph{insignificant}, \emph{excluding}, \emph{no evidence}), directional stems (\emph{positive}, \emph{increase}, \emph{raise}, \emph{boost} vs.\ \emph{negative}, \emph{decrease}, \emph{reduce}, \emph{decline}, \emph{drop} with 0--2 word negation-prefix guards), causal vs.\ correlational verbs (\emph{associated}, \emph{correlated}, \emph{linked with} vs.\ \emph{cause}, \emph{drive}, \emph{lead to}, \emph{induce}, \emph{trigger}), and 13 stock-phrase filters (e.g., \emph{delve into}, \emph{pivotal}, \emph{tapestry}, \emph{it is worth noting that}).
 For candidate gating $I_{\text{cand}}(s_m, c){=}1$, each candidate must additionally satisfy a word-count ratio within $[0.70, 1.32]$ relative to $s_m$, achieve a masked edit rate $R(s_m, c){\ge}R_{\min}$ with $R_{\min}{=}0.08$, and introduce zero raw LaTeX escapes absent from $s_m$ while conserving existing source markup tokens.
-When Stage~3 is omitted (\texttt{Without critic}), survivors in $\mathcal{V}_{1,2}(s_m)$ are ranked by $R(s_m, c) + \lambda H(s_m, c)$ with $\lambda{=}0.15$.
+We denote the candidate set $C_m^{(2)}$ in Section~\ref{sec:tier2} by $\mathcal V_{1,2}(s_m)$ in the policy comparisons. We compute the harmonic mean of the two entailment probabilities as $H(s_m,c)=2p_f p_b/(p_f+p_b)$.
+When Stage~3 is omitted (\texttt{Without critic}), survivors are ranked by $R(s_m,c)+\lambda H(s_m,c)$ with $\lambda{=}0.15$. The sentence and paragraph reviews are referred to as Stages~3a and~3b, respectively.
 
 During decoding, each unit samples $K{=}4$ initial candidates at temperatures $\{0.35, 0.60, 0.75, 0.88\}$ with nucleus probability 0.92.
 Staged conditional retries draw $K_r{=}3$ samples per triggered stage with top-$p$ 0.90 across three conditions.
@@ -734,11 +735,38 @@ We set the lexical rules, ten error categories, and verifier and detector thresh
 Base LoRA training and inference (MLX) and Stage~2 training ran on an Apple M5 Pro with 48 GB unified memory, while the expanded detector suite and Wave~2 detector caches ran on an Apple M4 with 24 GB unified memory.
 Base LoRA uses rank 128, alpha 128, dropout 0.05 across seven linear projections, with checkpoint selection by development perplexity.
 The decoding and filtering settings are word-count ratio $[0.70, 1.32]$, minimum masked edit rate $R_{\min}{=}0.08$, bidirectional entailment threshold $\tau_{\text{ent}}{=}0.50$, and critic-free ranking weight $\lambda{=}0.15$.
-Stage~2 training injects scope, binding, polarity, reference, and other invariant violations on both original and restructured sentences.
+Stage~2 training constructs negative examples through changes to values, comparison directions, qualifiers, entity roles, causal force and clause content, using both original and restructured sentences.
 Paired Direct polishing queries DeepSeek-V4.1-Flash (\texttt{deepseek-flash} endpoint) with thinking disabled in JSON mode at temperature $0.7$ in a single paragraph-level pass without sentence fallback (240 calls total, logging 116,067 prompt tokens, 59,703 completion tokens, and 990.0 seconds cumulative sequential API time or 4.13 seconds per draft).
 Full makes 1,822 remote critic calls with thinking enabled at temperature 0. Stage~3a accounts for 1,446 initial calls and 118 retries. Of 143 local retries, 25 yield no candidates for the critic. Stage~3a uses 982,983 prompt tokens and 4,253,459 reasoning and completion tokens. Token counts are unavailable for the 258 Stage~3b calls (240 paragraph checks and 18 rechecks).
 End-to-end wall-clock runtime for Full over the 240 drafts is 2,598.9 seconds (10.83 seconds per draft under concurrent Stage~3 API requests, not directly latency-matched to sequential API time), consisting of 1,161.8 seconds for local MLX generation and Stages~1--2 filtering plus 1,437.1 seconds for remote Stage~3 verification.
 The scoring scripts use the recorded ratings and policy assignments. Reproducing the generated texts and the model judgments from both waves requires access to the original model versions.
+
+\paragraph{Generator Training Data.}
+The corpus combines arXiv papers retrieved from the \texttt{ragarwal/arxiv-markdown} collection and clinical articles from Europe PMC Open Access (CC-BY). Source papers precede November 2022. The training set draws from 1,609 arXiv and 80 Europe PMC papers. All 159 development papers come from arXiv. We extract quantitative passages, prioritizing empirical results and other sections reporting estimates, comparisons or measurements, and partition the source papers by document identity. Table~\ref{tab:gen_data_sources} lists the retained training and development pairs. Clinical articles contribute 136 training pairs. The remainder come from arXiv. The final training corpus includes earlier economics pairs re-screened using the factual checks.
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Domain & Paragraph & Unit & Dev.\\
+\midrule
+Computing and AI & 626 & 340 & 40\\
+Economics and finance & 620 & 307 & 38\\
+Biomedicine and clinical & 570 & 340 & 39\\
+Statistics and engineering & 378 & 340 & 42\\
+\midrule
+Total & 2,194 & 1,327 & 159\\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Generator training and development data.} Counts include paragraph pairs, aligned sentence-unit pairs, and development paragraph pairs.}
+\label{tab:gen_data_sources}
+\end{table}
+
+The new paragraph synthesis uses up to three attempts, with a target masked edit rate of at least 0.34 and matched word-count bounds. Earlier economics pairs use a re-screening threshold of 0.32. The sentence-unit extraction aligns one or two adjacent sentences from equal-sentence-count pairs. Units meet the factual checks, contain 16--95 target words, and reach the 0.34 edit threshold. Of the retained training paragraph pairs, nine meet the factual checks while falling outside another screening condition. Eight fall below the newer restructuring threshold, and one has a word-count ratio of 0.69. Nine development paragraph pairs meet the factual checks with edit rates below 0.34. The corpus audit records the factual-check outcomes separately from the remaining screening conditions.
+
+The training data use DeepSeek and Gemini for most synthesized drafts (2,789 and 708 retained training pairs respectively) and 24 earlier LongCat pairs. The generator uses plain \texttt{<source\_\allowbreak text>} and \texttt{<target\_\allowbreak text>} tags~\citep{xu2026base}. During inference, sentence splitting avoids splitting decimals and abbreviations.
 
 \paragraph{Training Data and Evaluation Prompts.}
 We summarize how we generate training pairs and give the prompts for direct polishing, contextual verification, and the single-judge evaluation.

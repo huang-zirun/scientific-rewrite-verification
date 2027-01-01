@@ -1,40 +1,146 @@
-\section{Read-Only Verification Framework}
+\section{Method}
 \label{sec:method}
-The generator supplies all new wording. The verifier checks each candidate against the source at three levels of context, from numerical expressions to sentence meaning and paragraph coherence (Figure~\ref{fig:pipeline}). We track the candidates that survive each stage and the action that determines the final wording of each sentence.
+Section~\ref{sec:invariants} distinguishes claim preservation from writing quality in scientific text rewriting. Following this distinction, we develop a framework that separates generation from verification, as shown in Figure~\ref{fig:pipeline}.
+
+Given a paragraph to revise, the generator produces several candidates for each sentence unit. The verifier checks claim properties, sentence meaning, and writing quality in sequence. Candidates that pass verification are selected and assembled into a paragraph, which is then reviewed for coherence. When no suitable candidate is available, the framework can request new candidates or retain the source text.
 
 \subsection{Candidate Generation}
 \label{sec:rewriter}
+The same scientific claim can be expressed in different ways. The generator therefore needs to learn how to improve academic prose while preserving the claim properties defined in Section~\ref{sec:invariants}.
 
-We adapt Qwen3-4B-Base~\citep{yang2025qwen3} via LoRA~\citep{hu2022lora} with plain tags (\texttt{<source\_\allowbreak text>}, \texttt{<target\_\allowbreak text>})~\citep{xu2026base}.
-For each human paragraph $y$, we elicit a draft $x$ from a frontier model and apply factual checks. We retain restructured pairs and train the generator to recover $y$ from $x$, mixing sentences and paragraphs under the loss
+\paragraph{Training Data.}
+We extract paragraphs containing quantitative claims from papers published before November 2022 and denote the original text written by the authors as $y$. The corpus covers four domains: computer science and AI, economics and finance, biomedical and clinical research, and statistics and engineering.
+
+We use language models to change the wording and sentence structure of each paragraph, producing a draft $x$ as the training input. During data construction, we check numerical expressions, signs, references, and related claim properties to reduce factual differences between paired texts.
+
+Scientific text revision involves both local wording and the organization of ideas across a paragraph. Paragraph examples allow the generator to learn academic expression in context, while sentence-unit examples provide examples of revision at a local scale. Training at both levels combines learning from complete paragraphs with candidate generation for local revisions at inference.
+
+To construct sentence-unit examples, we preserve the number of sentences during draft generation and align the draft with the original paragraph by sentence position. We extract units of one or two sentences from the aligned paragraphs. A target sentence shorter than 22 words may be grouped with the following sentence. The retained units contain 16 to 95 words in the target text and are screened for claim preservation and edit rate.
+
+The training set contains 3,521 pairs from 1,689 papers, including 2,194 paragraph pairs and 1,327 sentence-unit pairs. A further 159 paragraph pairs form the development set. We split the training, development, and test sets by paper identity. Appendix~\ref{app:repro} provides details of the data sources and screening procedure for each domain.
+
+\paragraph{Model Adaptation.}
+Since each sentence unit requires multiple candidates, we use a relatively small language model for local fine-tuning and repeated sampling. We use Qwen3-4B-Base~\citep{yang2025qwen3} as the generator and learn the mapping from constructed drafts to the original scientific text through low-rank adaptation~\citep[LoRA,][]{hu2022lora}.
+
+For a pretrained weight matrix $W$, LoRA introduces two trainable low-rank matrices, $A$ and $B$.
+\begin{equation}
+W'=W+\frac{\alpha}{r}BA.
+\end{equation}
+During fine-tuning, we keep the original weights $W$ fixed and update the low-rank matrices. We apply adapters to the attention and feed-forward projections, using a rank of 128, a scaling parameter of 128, and a dropout rate of 0.05.
+
+During training, the model receives the draft $x$ and learns to generate the corresponding target text $y$. We compute the loss only over target tokens.
 \begin{equation}
 \label{eq:gen_loss}
-\mathcal{L}_{\text{gen}}(\theta) = -\sum_{t=1}^{T} \log P_{\theta}(y_t \mid x, y_{<t}).
+\begin{aligned}
+\mathcal L_{\mathrm{gen}}(\theta)=
+&-\frac{1}{\sum_{i\in\mathcal B}T_i}\\
+&\cdot\sum_{i\in\mathcal B}\sum_{t=1}^{T_i}
+\log P_\theta(y_{i,t}\mid x_i,y_{i,<t}).
+\end{aligned}
 \end{equation}
+Here, $\mathcal B$ denotes a training batch, $T_i$ is the number of target tokens in example $i$, and $\theta$ contains the trainable adapter parameters.
 
-At inference time, we split paragraphs into sentence units $s_1, \dots, s_M$ while avoiding splits within decimals and abbreviations.
-Per unit, the generator samples $K{=}4$ initial candidates at ascending temperatures and draws $K_r{=}3$ additional samples upon any verification retry.
+We use AdamW with a learning rate of $5\times10^{-5}$ and an effective batch size of eight. We select the checkpoint according to perplexity on the development set.
 
-\subsection{Deterministic Rule Filtering}
+\paragraph{Candidate Sampling.}
+At inference, we divide the input paragraph into sentence units $s_1,\ldots,s_M$. For each unit $s_m$, the generator samples four candidate revisions at different temperatures to form a candidate set $C_m$. The initial sampling temperatures are 0.35, 0.60, 0.75, and 0.88, with top-$p$ set to 0.92. Different sampling temperatures provide alternative expressions for the subsequent verification steps to compare.
+
+\subsection{Rule Checks}
 \label{sec:tier1}
+Revising scientific prose generally requires preserving numerical expressions, signs, and references. We first check text properties that can be compared directly.
 
-Stage~1 asks whether the candidate retains the visible anchors of a claim. It normalizes some differences in notation and checks nonnumeric cues alongside the numbers. The paragraph check $I_{\rm inv}(u,v)$ normalizes minus signs. It compares numbers, units, signs and significance stars, along with document locators, citations and inline math. It also checks scope and negation markers and terms that express direction or causality. A verbatim fallback always passes. The later stages use context to check the referent of a number and the force of a qualification.
+For a source unit $s_m$ and a candidate $c$, we define a function $I_{\mathrm{inv}}(s_m,c)$ for checking claim properties. The rules compare numerical expressions, signs, significance markers, references, and mathematical expressions. They also check selected markers of units, scope, negation, and relation direction.
 
-At the sentence level, $I_{\rm cand}$ adds constraints on the word-count ratio ($0.70$--$1.32$) and masked edit rate ($R\geq0.08$). It also filters stock phrases and stray markup. Fewer than two survivors trigger a retry (Appendix~\ref{app:tier1}).
+We normalize equivalent symbol forms and compare citation and document identifiers separately from numerical values. We also check candidate length and edit rate to select candidates containing actual revisions of suitable length. The ratio of candidate length to source length must lie between 0.70 and 1.32, with a masked edit rate $R$ of at least 0.08.
+
+We denote the candidate filter containing these conditions by $I_{\mathrm{cand}}$. The set of candidates passing Stage~1 is
+\begin{equation}
+C_m^{(1)}=\{c\in C_m\mid I_{\mathrm{cand}}(s_m,c)=1\}.
+\end{equation}
+If fewer than two candidates pass the rule checks, we sample additional candidates at lower temperatures to provide more alternatives for semantic verification.
+
+Rule checks focus on properties that can be identified and compared directly in text. Entity associations, comparisons, and scope also require an understanding of sentence meaning.
 
 \subsection{Bidirectional Entailment}
 \label{sec:tier2}
+Scientific text revision requires preserving existing claims and avoiding the introduction of new ones. We therefore examine entailment between the source and revised text in both directions.
 
-Dropping a qualification can make a sentence assert more than its source supports. Omitting an estimate can make it assert less. We therefore test entailment in both directions. We adapt MiniCheck-DeBERTa-v3-Large~\citep{tang-etal-2024-minicheck,he2023debertav3} on a roughly balanced mix of valid and invalid pairs. To vary how much the wording changes, we introduce errors into either the source sentence or a paraphrase of it (Table~\ref{tab:dev_cross}). We also include unsupported claims.
-We freeze the lower backbone layers. We tune the upper transformer layers, relative norms, pooler and classification head using cross-entropy. Label smoothing gives the target $\tilde{q}_y{=}(1{-}\epsilon)\mathbb{I}[y{=}y^\ast]{+}\epsilon/2$ ($\epsilon{=}0.02$). The loss is
+Forward entailment checks whether the source supports the revised text, while backward entailment checks whether the revised text preserves the information in the source. Together, the two relations provide a way to check meaning in scientific text revision.
+
+\paragraph{Training Data.}
+MiniCheck~\citep{tang-etal-2024-minicheck} is trained for factual consistency checking, making it a suitable starting point for assessing whether the source and candidate support each other. Starting from MiniCheck DeBERTa-v3-Large~\citep{he2023debertav3}, we construct scientific text pairs to adapt the entailment model to claim relations in scientific text rewriting.
+
+In scientific text, substantial changes in wording may preserve meaning, while a change to a single word may alter a claim. We construct positive and negative pairs with different amounts of editing to encourage the model to learn claim relations.
+
+Positive examples include aligned source and revised texts, substantial changes in sentence structure, and smaller revisions to voice or wording. We construct negative examples by changing numerical values, reversing comparisons, removing qualifiers, exchanging entity roles, strengthening causal claims, or omitting clauses. We introduce these changes in both original and revised texts, so that positive and negative pairs cover different forms of expression.
+
+The entailment training set contains 12,580 text pairs, consisting of 6,257 positive and 6,323 negative examples. The development set contains 1,499 text pairs and is used for checkpoint selection.
+
+\paragraph{Model Adaptation.}
+To build on pretrained language representations, we freeze the embeddings and the first 16 encoder layers. We fine-tune the remaining eight layers, the relevant normalization layers, and the classification head.
+
+Given an ordered text pair $(u,v)$, the model predicts whether the first text entails the second. Let $\ell^\ast\in\{0,1\}$ denote the training label. We train the entailment model using cross-entropy with label smoothing:
+\begin{equation}
+\tilde q_\ell=(1-\epsilon)\mathbb I[\ell=\ell^\ast]+\frac{\epsilon}{2},
+\end{equation}
 \begin{equation}
 \label{eq:ent_loss}
-\mathcal{L}_{\text{ent}}(\phi) = -\!\sum_{y \in \{0,1\}}\! \tilde{q}_y \log P_{\phi}(y \mid u, v).
+\mathcal L_{\mathrm{ent}}(\phi)
+=-\sum_{\ell\in\{0,1\}}\tilde q_\ell
+\log P_\phi(\ell\mid u,v).
 \end{equation}
-Let $p_f$ and $p_b$ denote the predicted probabilities that source entails candidate and candidate entails source. Stage~2 keeps candidates passing Stage~1 with $\min(p_f,p_b)\geq0.50$. An empty survivor set $\mathcal V_{1,2}(s_m)$ triggers a retry through both stages. We also record $H=\frac{2p_{f}p_{b}}{p_f+p_b}$ to rank survivors.
+Here, $\phi$ denotes the trainable model parameters, and the label smoothing coefficient $\epsilon$ is set to 0.02.
 
-\subsection{Contextual Verification and Selection}
+We train the model for two epochs with an effective batch size of 32. The learning rates for the encoder and classification head are $1.5\times10^{-5}$ and $4\times10^{-5}$, respectively.
+
+\paragraph{Entailment Verification.}
+For a candidate $c$ that passes the rule checks, we compute forward and backward entailment probabilities:
+\begin{equation}
+p_f=P_\phi(1\mid s_m,c),\qquad
+p_b=P_\phi(1\mid c,s_m).
+\end{equation}
+A candidate is retained for the next stage when the probabilities in both directions reach the threshold.
+\begin{equation}
+C_m^{(2)}=
+\{c\in C_m^{(1)}\mid\min(p_f,p_b)\geq\tau\}.
+\end{equation}
+We set the threshold $\tau=0.50$ using calibration examples constructed from the development data.
+
+If no candidate passes both rule and entailment checks, the generator adjusts its sampling temperatures according to the failed stage and produces additional candidates. We then assess the remaining candidates in terms of grammar, clarity, and academic expression.
+
+\subsection{Sentence Review}
 \label{sec:decoding}
-An entailment score alone does not tell us whether the candidate reads well. At Stage~3a a reasoning model checks each survivor for faithfulness and grammatical academic English free of stray markup. Among candidates passing both checks ($\mathcal V_{\rm crit}$), the policy chooses the largest $R$ to encourage substantial revision. If none qualifies, it requests one lower-temperature batch. If that fails, it keeps $s_m$.
+In addition to preserving scientific claims, revision aims to improve grammar, clarity, and academic expression. In Stage~3, we use a language model as a critic to assess the faithfulness and writing quality of each candidate.
 
-Stage~3b checks the assembled paragraph for broken references, unexplained acronyms and problems with discourse flow. It can substitute a runner-up with one recheck or restore a source unit. If the paragraph fails $I_{\rm inv}$, the verifier restores source units cumulatively from the start and returns the first version that passes. If none passes, it returns the original paragraph. No draft required this last resort.
+We use DeepSeek-V4.1-Flash as the critic, providing the source unit and the candidates that pass the first two stages. For each candidate, the critic assesses whether the scientific meaning is preserved and whether the expression is suitable for use in a scientific paper. The critic returns separate judgments of faithfulness and usability, which are used to filter candidates.
+
+Let $J_f(s_m,c)$ and $J_u(s_m,c)$ denote the critic's judgments of faithfulness and usability, respectively. The set of candidates satisfying both criteria is
+\begin{equation}
+\begin{aligned}
+C_m^{(3)}=\{c\in C_m^{(2)}\mid\quad &J_f(s_m,c)=1,\\
+&J_u(s_m,c)=1\}.
+\end{aligned}
+\end{equation}
+Candidates that satisfy both criteria may differ in how much the wording has changed. To favor more substantial revisions, we use the masked edit rate $R$ defined in Section~\ref{sec:invariants}.
+\begin{equation}
+\hat{s}_m=
+\underset{c\in C_m^{(3)}}{\arg\max}\ R(s_m,c).
+\end{equation}
+When no candidate meets the criteria, the generator samples another batch at lower temperatures, followed by rule, entailment, and sentence checks. If no candidate qualifies after the retry, we retain the source unit $s_m$.
+
+Selection at the sentence-unit level allows the framework to revise local expressions and retain the original content of other units when needed.
+
+\subsection{Paragraph Review}
+A well-written scientific paragraph requires clear sentences and coherent connections between them. As independent sentence revisions may affect contextual references, terminology, and connections between sentences, we also review the assembled paragraph.
+
+We assemble the selected units into a candidate paragraph in the original order:
+\begin{equation}
+\hat y=(\hat s_1,\hat s_2,\ldots,\hat s_M).
+\end{equation}
+The same critic compares the source and candidate paragraphs, checking references, terminology, coherence, and consistency between sentences. For a unit flagged by the critic, we try an alternative candidate that has passed sentence review and check the paragraph again. If no suitable alternative is available, we restore the corresponding source unit.
+
+Finally, we apply the claim rules to the assembled paragraph to ensure that the final selection satisfies the specified checks. If the paragraph fails the checks, we restore source units in their original order until the paragraph passes. The original paragraph is retained if necessary.
+
+Throughout rewriting, the generator produces all new text. The verifier filters candidates, requests new alternatives, and retains source text. Each sentence unit in the final paragraph can therefore be traced to a generated candidate or the original text.
+
+We record candidate filtering, resampling, candidate substitution, and source restoration. In the following experiments, we examine how these operations relate to claim preservation and writing quality.

@@ -1,7 +1,7 @@
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=0.90\textwidth]{figures/fig2_three_tier_pipeline.pdf}
-\caption{Only the generator supplies new words. Rules check surface anchors, entailment compares the sentences in both directions, and a critic assesses candidates and then checks paragraph coherence. The return path restores a source unit when no suitable revision survives (7.9\% of units across stages).}
+\caption{\textbf{Read-only verification framework.} The generator proposes candidate revisions for each sentence unit. Depending on the verification stage, too few or no surviving candidates trigger resampling. The verifier selects or retains sentence units, then reviews the assembled paragraph and checks claim properties again.}
 \label{fig:pipeline}
 \end{figure*}
 

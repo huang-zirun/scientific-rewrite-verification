@@ -7,19 +7,22 @@
 
 \section{Problem Formulation}
 \label{sec:invariants}
-\subsection{Quantitative Claim Preservation}
-A quantitative claim links a value to an entity, comparison, and interpretation. Let $x=(s_1,\ldots,s_M)$ be a paragraph divided into sentence units and $\hat y$ its revision. We define faithfulness as preserving the claims in $x$, including the relationships that give each value its meaning.
 
-Suppose a paper reports an estimated change of $-5\%$ for a treated subgroup relative to controls. Three checks concern the estimate itself. A rewrite must preserve (1) its magnitude and unit, (2) its algebraic sign, and (3) its binding to the treated subgroup. The first two can often be checked locally. The third requires knowing which group the estimate describes.
+Given a draft paragraph $x=(s_1,\ldots,s_M)$ of sentence units, a rewriting model produces a revised paragraph $y$. The goal is to improve the writing without changing the scientific claims. We evaluate claim preservation relative to the source, not the scientific correctness of the source itself, and assess the writing quality of each paragraph separately.
 
-Three further checks concern the argument. We check (4) the direction of comparison and (5) the scope and causal force of the statement, including qualifications and modality. We also track (6) references to supporting tables, equations, or citations. A sentence can preserve $-5\%$ while recasting an association as a treatment effect. We link these six properties to the ten error labels used in evaluation (Table~\ref{tab:relations}). Rules can locate a sign or citation. Determining which claim it belongs to requires reading the surrounding text.
+\subsection{Claim Preservation}
+A quantitative claim reports a value together with the entity, comparison, and conditions associated with the value. Rewriting may change numerical expressions or alter the meaning of a claim without changing the numbers. In Figure~\ref{fig:rule}, both judges interpret the revision as changing the model associated with the unchanged estimate. Missing or incorrectly associated references may also affect the interpretation of a claim.
 
-\subsection{Numerical Agreement and Edit Rate}
-We measure numerical agreement at two levels. First, we extract numerical expressions with a fixed pattern and compare multisets, retaining repeated occurrences. We then require identical sequences, which also rules out reordering distinct values. We apply both checks after generation. A value can occupy the same position in both sequences even if the rewrite assigns it to a different group.
+We therefore track six properties of quantitative claims, namely (1) magnitude and unit, (2) algebraic sign, (3) the entity or group associated with a value, (4) comparison direction, (5) scope and causal force, including qualifications and modality, and (6) references to supporting tables, equations, and citations. Rules can check numerical expressions and reference markers, but claim meaning and the association of references with claims require context. We map the six properties to the ten error types used in our evaluation (Table~\ref{tab:relations}).
 
-A faithful rewrite can be a near copy. To measure how much wording changes, we lowercase both texts, replace spans such as numbers and statistical comparisons with \texttt{@} and split on whitespace. For the resulting token sequences $\tilde{x}$ and $\tilde{y}$, we compute
+Changes in numerical expressions are directly observable. We measure agreement after rewriting by extracting numerical expressions with a fixed pattern and comparing multisets, including repeated values. We also compare exact sequences to check the order of numerical expressions. Identical sequences cannot establish whether values remain associated with the original entities. Numerical checks therefore need to be combined with checks of meaning and context.
+
+\subsection{Writing Quality}
+A rewriting model can preserve claims by retaining the source, but retaining the source also leaves existing writing problems unresolved. We assess writing quality before and after revision to measure editorial gains. Quality ratings alone do not reveal how much a model changes the source. Some drafts require only minor edits, while extensive revisions may not improve writing quality. We therefore define the edit rate to distinguish policies that retain the original wording from those that make larger changes.
+
+To focus the edit rate on changes in wording, we lowercase both paragraphs, replace spans such as numbers and statistical comparisons with \texttt{@}, and split on whitespace. For the resulting token sequences $\tilde{x}$ and $\tilde{y}$, we define
 \begin{equation}
 \label{eq:edit_rate}
 R(x, y) = 1 - \frac{2\,L(\tilde{x}, \tilde{y})}{|\tilde{x}| + |\tilde{y}|}.
 \end{equation}
-Here $L$ counts tokens in the matching blocks found by Python's \texttt{SequenceMatcher}. We pass the source first and keep the default \texttt{autojunk} setting. Moving a clause can raise $R$ even when every word survives.
+Here $L$ counts tokens in matching blocks returned by Python's \texttt{SequenceMatcher}. We pass the source first and use the default \texttt{autojunk} setting. Moving a clause can increase the edit rate even when every word is preserved. The edit rate measures the extent of editing, not writing quality.

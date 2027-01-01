@@ -1,65 +1,89 @@
-\section{Analysis}
-\label{sec:analysis}
-The curve descriptions raise a question about selection. Which alternatives did the verifier rule out, and when did it keep the original wording? We trace those decisions across the full sample.
-
-\subsection{Entailment on Generated Candidates}
-
-The entailment filter passes most candidates to the critic. Of 4,962 candidates that clear the rules, it rejects 104. The critic, run separately without the filter, judges 71 of those unfaithful. Those rejections capture only 4.3\% of the errors identified by the critic (Table~\ref{tab:s2_natural_md}).
-
-The scores cluster near 0.99 regardless of the critic's verdict. Raising the threshold to 0.99 catches 43.4\% of the candidates it judges unfaithful, but also discards 24.5\% of those it accepts as faithful (Figure~\ref{fig:tradeoff}).
-
-On development pairs, adaptation raised unidirectional AUROC from 0.913 to 0.998. The bidirectional score reached only 0.638 on generated candidates against the critic's labels. Scoring direction and reference labels also changed, so the comparison cannot isolate the effect of the new inputs.
+\subsection{Faithfulness and Editorial Gains}
+Scientific authors revise their drafts to improve the original expression. Once the scientific claims are preserved, the question remains whether the revision achieves this goal.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=.97\linewidth]{figures/paired_intervals.pdf}
-\caption{Faithfulness difference in percentage points (Full minus comparator). Lines show paired 95\% bootstrap intervals for each drafting regime ($n=120$) and discipline ($n=60$). All intervals against direct polishing include zero. The left panel compares across rating waves. Subgroup comparisons are exploratory.}
+\includegraphics[width=\textwidth]{figures/editorial_gap.pdf}
+\caption{\textbf{Claim preservation and editorial gains.} Panels (a) and (b) show outcomes by the input's readiness in Wave~1. The three counts follow the shared legend order. Panel (c) compares readiness among 201 drafts whose DP and Full outputs are both rated faithful. Of the 34 drafts ready only after DP, 22 have a smaller masked edit rate under DP. The matched subset is descriptive.}
+\label{fig:gap}
+\end{figure*}
+
+\paragraph{Writing Quality.}
+Full produces 224 faithful revisions, compared with 214 under direct polishing. When both claim preservation and readiness for verbatim use are considered, however, 36 Full revisions and 69 direct polishes meet the joint criterion.
+The joint pass rate is 13.8 percentage points higher for direct polishing (95\% CI 8.8 to 19.2). The individual ratings of both judges show the same pattern.
+The difference is already present in the standalone writing evaluations, where 78 direct polishes and 37 Full revisions are rated ready for verbatim use. Applying the faithfulness criterion narrows the gap.
+Direct polishing also produces more faithful and publishable revisions when light copy-editing is acceptable (adjusted $p=.018$).
+Post-revision ratings describe the quality of the resulting text. The benefit of revision also depends on the quality of the original draft.
+
+\paragraph{Editorial Gains Relative to the Draft.}
+Among the 240 drafts in the first evaluation wave, 52 are initially rated ready for verbatim use and 188 require further editing. We conduct a post hoc paired analysis of the revisions according to their initial writing quality (Figure~\ref{fig:gap}).
+Among the 188 drafts requiring further editing, direct polishing brings 30 to the joint standard of faithfulness and readiness, compared with nine under Full.
+Direct polishing also leads to 13 initially ready drafts no longer satisfying the joint criterion, compared with 25 under Full.
+
+To understand these changes, we examine editorial outcomes among faithful revisions. Of the 52 initially ready drafts, 48 Full revisions preserve the claims, but 21 of those 48 no longer meet the readiness criterion.
+Among the drafts requiring further editing, 176 Full revisions are deemed faithful by both judges, yet only nine are rated ready for verbatim use.
+Direct polishing yields 47 and 167 faithful revisions in the two respective groups. Of these, 39 remain ready and 30 newly reach the readiness criterion.
+The paired results reveal that faithful revisions can improve expression, leave existing writing problems unresolved, or return initially ready drafts to a state requiring further editing.
+
+\paragraph{Edit Extent and Editorial Gains.}
+Revisions produced by different policies may differ in faithfulness. To examine the relationship between editing extent and editorial gain, we restrict the analysis to the 201 drafts rated faithful under both direct polishing and Full.
+
+Among these jointly faithful drafts, 29 are ready after both policies, and 133 are ready after neither. A further 34 are ready only after direct polishing, compared with five after Full alone (Figure~\ref{fig:gap}c).
+In 22 of the 34 jointly faithful drafts that are ready only after direct polishing, direct polishing changes less of the text than Full.
+Thus, among faithful revisions of the same draft, a greater extent of editing does not necessarily yield greater editorial gains.
+
+An example from the evaluated texts helps explain this observation.
+One source draft describes five colored curves in a figure. Both judges assign a writing score of 2, indicating the need for substantial editing.
+Full describes each curve in a separate sentence and repeats the same expression for the blue and green curves returning to zero.
+Direct polishing combines the descriptions of the green and orange curves in a single sentence, allowing readers to compare their peaks directly.
+
+Both revisions are rated faithful. Direct polishing achieves an edit rate of 45.80\% and two writing scores of 4. Full achieves an edit rate of 48.44\%, while both writing scores remain at 2.
+In this example, a smaller revision improves expression by reorganizing information across sentences, whereas a larger change leaves the writing problem unresolved.
+
+\paragraph{Preservation, Revision, and Gain.}
+These observations shed light on the relationship among three aspects of scientific text revision.
+Faithfulness constrains which revisions are acceptable. The extent of revision describes how much the original wording changes. Editorial gain depends on whether the changes address writing problems in the draft and how information is organized in the revised text.
+
+In the framework described in Section~\ref{sec:method}, the generator produces local alternatives, and the verifier filters those candidates.
+Among candidates that pass the checks, the selection rule favors more extensive revisions.
+The selection procedure can change the extent of editing, while paragraph-level expression also involves organizing information across sentences.
+Paragraph review can check and substitute existing candidates, while reorganization across sentences depends on the alternatives supplied by the generator.
+
+Preserving scientific claims and improving scientific expression thus involve different evaluation criteria and revision decisions. The problem is not only which expressions can be changed, but which parts of the draft need revision and how changing them can make the whole passage clearer.
+
+\subsection{Evaluation Robustness}
+\label{sec:twosided}
+The paired analysis distinguishes claim preservation, the extent of revision, and editorial gain. We further examine these observations across disciplines, draft types, and evaluation settings.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/paired_intervals.pdf}
+\caption{\textbf{Faithfulness differences by subgroup.} Points indicate paired differences in faithfulness (Full minus comparator), with 95\% paired bootstrap intervals. The MaxH comparison spans rating waves. Both panels are exploratory.}
 \label{fig:intervals}
 \end{figure*}
 
-\subsection{The Role of Selection and Fallback}
-Full and entailment-first selection (MaxH) have similar mean edit rates (35.2\% and 36.3\%). Yet 39 more drafts pass the faithfulness check under Full (adjusted $p<.0001$). The same two judges rated Full in Wave~1 and most MaxH outputs in Wave~2. Their decisions sometimes changed on identical pairs, so scoring differences may contribute to the gap.
+\paragraph{Discipline and Draft Variation.}
+Different disciplines and draft types may place different demands on scientific expression. We compare Full with entailment-first and direct polishing across the four disciplines and two draft types, reporting paired confidence intervals (Figure~\ref{fig:intervals}).
+In the exploratory cross-wave comparison with MaxH, Full has higher observed faithfulness across all four disciplines. The difference is larger on outline-generated drafts than on drafts generated through polishing.
+Against direct polishing, the confidence intervals for the faithfulness differences include zero across all four disciplines and both draft types.
+The amount of further editing that an author accepts also changes the relative performance of the policies. On the 50 Gemini outline drafts, Full and direct polishing achieve faithful-and-publishable rates of 56\% and 50\%, respectively. When readiness for verbatim use is required, the corresponding rates are 32\% and 42\%.
+These observations further highlight the importance of specifying the intended standard of writing quality when evaluating scientific revisions.
 
-\begin{table}[!t]
-\centering\small
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
-\toprule
-Full action & Drafts & Net gain & Share\\
-\midrule
-Selection only & 118 & $+5$ & 13\%\\
-Retry or swap$^*$ & 32 & $+6$ & 15\%\\
-Any fallback & 90 & $+28$ & 72\%\\
-\midrule
-All & 240 & $+39$ & 100\%\\
-\bottomrule
-\end{tabular*}
-\caption{Where the faithfulness difference arises. Net gain counts faithful drafts under Full minus MaxH. Share divides each net gain by 39. $^*$Includes retries or paragraph intervention without fallback. The comparison spans waves. The grouping by Full's actions is exploratory.}
-\label{tab:actions}
-\end{table}
+\paragraph{Evaluation Agreement.}
+Across the six conditions, including unchanged inputs and five rewriting policies, the two judges agree on 93.8\% of faithfulness decisions and 90.9\% of readiness decisions.
+We further examine consistency through blind repeated evaluations across waves. The joint readiness decision remains unchanged for 33 of 36 repeated texts, and the joint faithfulness decision remains unchanged for 22 of 27 repeated pairs.
+The remaining five pairs meet the joint faithfulness criterion only in the second wave. These repeated evaluations provide context for comparisons across rating waves.
 
-Full retains just 7.9\% of sentence units, yet it leaves at least one sentence intact in 90 of 240 drafts. They account for 28 of the 39 net gains over MaxH (Tables~\ref{tab:actions} and~\ref{tab:mech_and_src}). The grouping is exploratory. The verifier itself chooses where to fall back. A causal test would compare each retained sentence with the best revision from the same pool.
+\paragraph{Evaluation Settings.}
+The difference in joint readiness between Full and direct polishing is also observed using a single judge.
+For example, Judge~A rates 48 Full revisions and 87 direct polishes as faithful and ready, respectively.
+When fluency and faithfulness are assessed in a single prompt, the two policies produce similar numbers of qualifying drafts (224 and 226). This setting also changes the rating scale and evaluation procedure.
+Assessing claim preservation and writing quality separately helps reveal differences between rewriting policies under an intended standard of use.
 
-\paragraph{Ranking approved alternatives.}
-Even among approved sentences, the ranking rule matters. Choosing the least edited candidate over the most edited would change 832 of 1,316 selections. Mean edit rate would fall from 40.8\% to 31.2\% at the same mean entailment score (Appendix~\ref{app:verifier_training}).
+We separately examine authorship detector judgments on revised texts. Adding an authorship criterion reverses the ranking of direct polishing and Full on faithful and publishable prose.
+Authorship detectors respond to cues about text authorship. We therefore report experiments on this dimension separately in Appendix~\ref{app:detectors}.
 
-\subsection{Ablation of Verification Components}
-
-\paragraph{Removing the entailment filter.}
-Skipping Stage~2 leaves 183 outputs identical. They reuse Wave~1 ratings. For the other 57, we compare Full in Wave~1 with Stage~1+3 in Wave~2. Equal totals hide changes in which texts pass. Each policy wins four pairs on faithfulness and five on the joint criterion (Table~\ref{tab:holm12}).
-
-Allowing light copy-editing breaks the tie. Without the filter, 113 drafts are faithful and publishable, compared with 102 under Full (adjusted $p=.030$). The gap appears in the standalone ratings (Table~\ref{tab:diff57_breakdown}). For all 57 drafts where the outputs differ, the policy and the rating wave change together. We therefore cannot attribute the gap to removing the filter alone.
-
-\paragraph{Removing the critic policy.}
-Without the critic, the ranking rule rewards larger edits and the system loses the option to request a critic-guided retry. Even among the 118 drafts where Full only selects candidates, 44 faithfulness disagreements favor Full and four favor WoC (Table~\ref{tab:mech_and_src}). Thus fallback cannot account for the entire difference. This subset depends on Full's actions, and the comparison still combines screening with ranking.
-
-\subsection{Cross-Discipline and Draft-Level Variation}
-
-Across disciplines, the pattern depends on the comparator (Figure~\ref{fig:intervals}). In the exploratory cross-wave comparison, Full has higher observed faithfulness than MaxH in every discipline. The gap is also larger for outline drafts than for polished drafts. Against direct polishing, all six intervals include zero.
-
-How much further editing the author will accept can even change the ranking. On the 50 Gemini outline drafts, Full slightly leads direct polishing when light edits are allowed (56\% versus 50\% faithful and publishable), yet trails when the author needs text ready for verbatim use (32\% versus 42\%).
-
-\subsection{Sensitivity to the Evaluation Protocol}
-\label{sec:twosided}
-The gap persists with one judge. Judge~A rated 48 verified rewrites and 87 direct polishes both faithful and ready (Table~\ref{tab:per_rater_paired}). Asking about fluency and faithfulness in a single prompt gave a near tie (224 versus 226). The scale also changed, so we cannot isolate the effect of reading order.
-
-Adding an authorship criterion reverses the lead of direct polishing on faithful, publishable prose (Table~\ref{tab:joint_audit}). We report this separately because a detector responds to cues about who wrote the text (Appendix~\ref{app:detectors}).
+\paragraph{Summary of Findings.}
+The experiments reveal three related aspects of scientific text revision. Claim preservation defines the constraints on revision, candidate selection shapes the extent of editing, and the writing needs of the original draft together with the revised expression determine editorial gain.
+Even when scientific claims are preserved, the extent of revision can vary, and more extensive editing does not necessarily yield greater editorial gains.
+Evaluating scientific text revision therefore requires going beyond whether a revised text is faithful to assessing whether the revision addresses writing problems in the original draft.

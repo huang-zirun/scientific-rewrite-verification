@@ -1,0 +1,33 @@
+{
+  "full_width_cm": 16,
+  "full_width_pt": 453.54330708661416,
+  "column_width_cm": 7.7,
+  "column_width_pt": 218.26771653543307,
+  "column_gap_cm": 0.6,
+  "caption_pt": 10,
+  "fonts": {
+    "panel": 10.0,
+    "label": 9.3,
+    "small": 9.0,
+    "tick": 8.5
+  },
+  "stroke_weights_pt": {
+    "grid": 0.4,
+    "axis": 0.55,
+    "mark": 0.9,
+    "point": 0.55
+  },
+  "colors": {
+    "ink": "#243237",
+    "teal": "#336C75",
+    "pale_teal": "#E6F0EF",
+    "amber": "#B97642",
+    "pale_amber": "#FCF5ED",
+    "muted": "#647474",
+    "grid": "#CBD3D2",
+    "white": "#FFFFFF"
+  },
+  "fonts_en": "Times New Roman, Liberation Serif, Times, serif",
+  "fonts_cn": "Songti SC, Noto Serif CJK SC, PingFang SC, serif",
+  "design": "White background, thin neutral dividers and grid, readable labels, exact quantitative geometry, panel titles and legends near top, caption carries explanations, no embedded raster, same EN/CN geometry. 1 viewBox coordinate = 1 pt."
+}

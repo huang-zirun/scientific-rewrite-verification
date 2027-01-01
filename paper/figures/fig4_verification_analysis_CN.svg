@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16.000000cm" height="5.891389cm" viewBox="0 0 453.543 167" role="img" aria-label="验证过程分析">
+<title>验证过程分析</title>
+<style>
+  text {font-family:Songti SC, Noto Serif CJK SC, PingFang SC, serif;fill:#243237}
+  .panel{font-size:10.0px;font-weight:700}
+  .label{font-size:9.3px}
+  .small{font-size:9.0px}
+  .tick{font-size:8.5px;fill:#647474}
+  .bold{font-weight:700}
+  .muted{fill:#647474}
+  .teal{fill:#336C75}
+  .amber{fill:#B97642}
+  .grid{stroke:#CBD3D2;stroke-width:0.4;stroke-linecap:round}
+  .axis{stroke:#243237;stroke-width:0.55;stroke-linecap:round}
+  .mark{stroke-width:0.9;stroke-linecap:round;stroke-linejoin:round}
+  .outline{stroke-width:0.55}
+  .point{stroke:#FFFFFF;stroke-width:0.55}
+  </style>
+<rect x="0" y="0" width="453.543" height="167" fill="#FFFFFF"/>
+<line x1="136.5" y1="5" x2="136.5" y2="160" class="grid"/>
+<line x1="306.5" y1="5" x2="306.5" y2="160" class="grid"/>
+<text x="5" y="13" class="panel" text-anchor="start">(a) 候选筛选</text>
+<text x="142" y="13" class="panel" text-anchor="start">(b) 阈值权衡</text>
+<text x="312" y="13" class="panel" text-anchor="start">(c) 按操作分析净增益</text>
+<text x="5" y="29" class="small muted" text-anchor="start">阈值 = 0.50</text>
+<text x="5" y="46" class="label" text-anchor="start">第一阶段通过</text>
+<text x="130" y="46" class="label bold" text-anchor="end">4,962</text>
+<rect x="5" y="51" width="122.38" height="18" fill="#E6F0EF" stroke="#336C75" class="outline"/>
+<rect x="127.38" y="51" width="2.62" height="18" fill="#B97642" stroke="#B97642" class="outline"/>
+<text x="9" y="63" class="label bold teal" text-anchor="start">通过 4,858</text>
+<line x1="128.69" y1="69" x2="128.69" y2="75" class="outline" stroke="#B97642"/>
+<text x="128" y="84" class="small bold amber" text-anchor="end">拒绝 104 (2.1%)</text>
+<line x1="5" y1="92" x2="130" y2="92" class="grid"/>
+<text x="5" y="104" class="label bold" text-anchor="start">评判器判定（n=104）</text>
+<rect x="5" y="109" width="85.337" height="24" fill="#FCF5ED" stroke="#B97642" class="outline"/>
+<rect x="90.337" y="109" width="39.663" height="24" fill="#E6F0EF" stroke="#336C75" class="outline"/>
+<text x="47.668" y="119" class="label bold amber" text-anchor="middle">71</text>
+<text x="47.668" y="129" class="tick amber" text-anchor="middle">68.3%</text>
+<text x="110.168" y="119" class="label bold teal" text-anchor="middle">33</text>
+<text x="110.168" y="129" class="tick teal" text-anchor="middle">31.7%</text>
+<text x="47.668" y="146" class="small amber" text-anchor="middle">不保真</text>
+<text x="110.168" y="146" class="small teal" text-anchor="middle">保真</text>
+<line x1="143" y1="27" x2="154" y2="27" class="mark" stroke="#B97642"/>
+<circle cx="148.5" cy="27" r="1.85" fill="#B97642" class="point"/>
+<text x="158" y="30" class="small amber" text-anchor="start">不保真召回率 (%)</text>
+<line x1="143" y1="40" x2="154" y2="40" class="mark" stroke="#336C75" stroke-dasharray="3 2"/>
+<rect x="146.65" y="38.15" width="3.7" height="3.7" fill="#336C75" class="point"/>
+<text x="158" y="43" class="small teal" text-anchor="start">保真误拒率 (%)</text>
+<line x1="159" y1="137" x2="294" y2="137" class="axis"/>
+<text x="156" y="139.8" class="tick" text-anchor="end">0</text>
+<line x1="159" y1="120" x2="294" y2="120" class="grid"/>
+<text x="156" y="122.8" class="tick" text-anchor="end">10</text>
+<line x1="159" y1="103" x2="294" y2="103" class="grid"/>
+<text x="156" y="105.8" class="tick" text-anchor="end">20</text>
+<line x1="159" y1="86" x2="294" y2="86" class="grid"/>
+<text x="156" y="88.8" class="tick" text-anchor="end">30</text>
+<line x1="159" y1="69" x2="294" y2="69" class="grid"/>
+<text x="156" y="71.8" class="tick" text-anchor="end">40</text>
+<line x1="159" y1="52" x2="294" y2="52" class="grid"/>
+<text x="156" y="54.8" class="tick" text-anchor="end">50</text>
+<line x1="159" y1="52" x2="159" y2="137" class="axis"/>
+<line x1="160" y1="137" x2="160" y2="139" class="axis"/>
+<text x="160" y="149" class="tick" text-anchor="middle">0.50</text>
+<line x1="182.167" y1="137" x2="182.167" y2="139" class="axis"/>
+<text x="182.167" y="149" class="tick" text-anchor="middle">0.80</text>
+<line x1="204.333" y1="137" x2="204.333" y2="139" class="axis"/>
+<text x="204.333" y="149" class="tick" text-anchor="middle">0.90</text>
+<line x1="226.5" y1="137" x2="226.5" y2="139" class="axis"/>
+<text x="226.5" y="149" class="tick" text-anchor="middle">0.95</text>
+<line x1="248.667" y1="137" x2="248.667" y2="139" class="axis"/>
+<text x="248.667" y="149" class="tick" text-anchor="middle">0.98</text>
+<line x1="270.833" y1="137" x2="270.833" y2="139" class="axis"/>
+<text x="270.833" y="149" class="tick" text-anchor="middle">0.985</text>
+<line x1="293" y1="137" x2="293" y2="139" class="axis"/>
+<text x="293" y="149" class="tick" text-anchor="middle">0.99</text>
+<polyline points="160,129.69 182.167,127.82 204.333,125.78 226.5,123.74 248.667,117.62 270.833,112.35 293,63.22" fill="none" stroke="#B97642" class="mark"/>
+<polyline points="160,135.3 182.167,134.96 204.333,134.45 226.5,134.28 248.667,131.9 270.833,130.37 293,95.35" fill="none" stroke="#336C75" class="mark" stroke-dasharray="3 2"/>
+<g data-threshold="0.50" data-recall="4.3" data-false_rejection="1.0">
+<circle cx="160" cy="129.69" r="1.9" fill="#B97642" class="point"/>
+<rect x="158.1" y="133.4" width="3.8" height="3.8" fill="#336C75" class="point"/>
+</g>
+<g data-threshold="0.80" data-recall="5.4" data-false_rejection="1.2">
+<circle cx="182.167" cy="127.82" r="1.9" fill="#B97642" class="point"/>
+<rect x="180.267" y="133.06" width="3.8" height="3.8" fill="#336C75" class="point"/>
+</g>
+<g data-threshold="0.90" data-recall="6.6" data-false_rejection="1.5">
+<circle cx="204.333" cy="125.78" r="1.9" fill="#B97642" class="point"/>
+<rect x="202.433" y="132.55" width="3.8" height="3.8" fill="#336C75" class="point"/>
+</g>
+<g data-threshold="0.95" data-recall="7.8" data-false_rejection="1.6">
+<circle cx="226.5" cy="123.74" r="1.9" fill="#B97642" class="point"/>
+<rect x="224.6" y="132.38" width="3.8" height="3.8" fill="#336C75" class="point"/>
+</g>
+<g data-threshold="0.98" data-recall="11.4" data-false_rejection="3.0">
+<circle cx="248.667" cy="117.62" r="1.9" fill="#B97642" class="point"/>
+<rect x="246.767" y="130" width="3.8" height="3.8" fill="#336C75" class="point"/>
+</g>
+<g data-threshold="0.985" data-recall="14.5" data-false_rejection="3.9">
+<circle cx="270.833" cy="112.35" r="1.9" fill="#B97642" class="point"/>
+<rect x="268.933" y="128.47" width="3.8" height="3.8" fill="#336C75" class="point"/>
+</g>
+<g data-threshold="0.99" data-recall="43.4" data-false_rejection="24.5">
+<circle cx="293" cy="63.22" r="1.9" fill="#B97642" class="point"/>
+<rect x="291.1" y="93.45" width="3.8" height="3.8" fill="#336C75" class="point"/>
+</g>
+<text x="226.5" y="162" class="small" text-anchor="middle">阈值</text>
+<text x="312" y="29" class="small muted" text-anchor="start">Full − MaxH（跨轮次）</text>
+<line x1="313" y1="43" x2="313" y2="139" class="axis"/>
+<text x="313" y="151" class="tick" text-anchor="middle">0</text>
+<line x1="353.667" y1="43" x2="353.667" y2="139" class="grid"/>
+<text x="353.667" y="151" class="tick" text-anchor="middle">10</text>
+<line x1="394.333" y1="43" x2="394.333" y2="139" class="grid"/>
+<text x="394.333" y="151" class="tick" text-anchor="middle">20</text>
+<line x1="435" y1="43" x2="435" y2="139" class="grid"/>
+<text x="435" y="151" class="tick" text-anchor="middle">30</text>
+<rect x="313.4" y="42" width="121.2" height="9" fill="#FFFFFF"/>
+<text x="314" y="49" class="label bold" text-anchor="start">仅选择</text>
+<text x="435" y="49" class="small muted" text-anchor="end">n=118</text>
+<g data-action="sel" data-n="118" data-net_gain="5">
+<rect x="313" y="53" width="20.333" height="13" fill="#E6F0EF" stroke="#336C75" class="outline"/>
+<text x="336.333" y="63" class="label bold teal" text-anchor="start">+5</text>
+</g>
+<rect x="313.4" y="74" width="121.2" height="9" fill="#FFFFFF"/>
+<text x="314" y="81" class="label bold" text-anchor="start">重试或替换</text>
+<text x="435" y="81" class="small muted" text-anchor="end">n=32</text>
+<g data-action="retry" data-n="32" data-net_gain="6">
+<rect x="313" y="85" width="24.4" height="13" fill="#E6F0EF" stroke="#336C75" class="outline"/>
+<text x="340.4" y="95" class="label bold teal" text-anchor="start">+6</text>
+</g>
+<rect x="313.4" y="106" width="121.2" height="9" fill="#FFFFFF"/>
+<text x="314" y="113" class="label bold" text-anchor="start">任何原文回退</text>
+<text x="435" y="113" class="small muted" text-anchor="end">n=90</text>
+<g data-action="fall" data-n="90" data-net_gain="28">
+<rect x="313" y="117" width="113.867" height="13" fill="#336C75" stroke="#336C75" class="outline"/>
+<text x="429.867" y="127" class="label bold teal" text-anchor="start">+28</text>
+</g>
+<line x1="313" y1="139" x2="435" y2="139" class="axis"/>
+<text x="313" y="162" class="label bold teal" text-anchor="start">总净增益：+39</text>
+</svg>

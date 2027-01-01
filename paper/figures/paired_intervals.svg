@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16.000000cm" height="5.750278cm" viewBox="0 0 453.543 163" role="img" aria-label="Faithfulness differences by subgroup">
+<title>Faithfulness differences by subgroup</title>
+<style>
+  text {font-family:Times New Roman, Liberation Serif, Times, serif;fill:#243237}
+  .panel{font-size:10.0px;font-weight:700}
+  .label{font-size:9.3px}
+  .small{font-size:9.0px}
+  .tick{font-size:8.5px;fill:#647474}
+  .bold{font-weight:700}
+  .muted{fill:#647474}
+  .teal{fill:#336C75}
+  .amber{fill:#B97642}
+  .grid{stroke:#CBD3D2;stroke-width:0.4;stroke-linecap:round}
+  .axis{stroke:#243237;stroke-width:0.55;stroke-linecap:round}
+  .mark{stroke-width:0.9;stroke-linecap:round;stroke-linejoin:round}
+  .outline{stroke-width:0.55}
+  .point{stroke:#FFFFFF;stroke-width:0.55}
+  </style>
+<rect x="0" y="0" width="453.543" height="163" fill="#FFFFFF"/>
+<text x="115" y="13" class="panel" text-anchor="start">(a) Full vs. Entailment-first (MaxH)</text>
+<text x="115" y="27" class="small muted" text-anchor="start">Cross-wave, exploratory</text>
+<text x="290" y="13" class="panel" text-anchor="start">(b) Full vs. Direct polishing (DP)</text>
+<text x="290" y="27" class="small muted" text-anchor="start">Same wave, exploratory</text>
+<line x1="277" y1="5" x2="277" y2="147" class="grid"/>
+<text x="5" y="38" class="small bold muted" text-anchor="start">Draft type (n=120 each)</text>
+<text x="5" y="78" class="small bold muted" text-anchor="start">Discipline (n=60 each)</text>
+<line x1="5" y1="69" x2="446" y2="69" class="grid"/>
+<line x1="115" y1="35" x2="115" y2="139" class="grid"/>
+<text x="115" y="151" class="tick" text-anchor="middle">−10</text>
+<line x1="144.8" y1="35" x2="144.8" y2="139" class="axis"/>
+<text x="144.8" y="151" class="tick" text-anchor="middle">0</text>
+<line x1="174.6" y1="35" x2="174.6" y2="139" class="grid"/>
+<text x="174.6" y="151" class="tick" text-anchor="middle">+10</text>
+<line x1="204.4" y1="35" x2="204.4" y2="139" class="grid"/>
+<text x="204.4" y="151" class="tick" text-anchor="middle">+20</text>
+<line x1="234.2" y1="35" x2="234.2" y2="139" class="grid"/>
+<text x="234.2" y="151" class="tick" text-anchor="middle">+30</text>
+<line x1="264" y1="35" x2="264" y2="139" class="grid"/>
+<text x="264" y="151" class="tick" text-anchor="middle">+40</text>
+<line x1="115" y1="139" x2="264" y2="139" class="axis"/>
+<line x1="290" y1="35" x2="290" y2="139" class="grid"/>
+<text x="290" y="151" class="tick" text-anchor="middle">−10</text>
+<line x1="319.8" y1="35" x2="319.8" y2="139" class="axis"/>
+<text x="319.8" y="151" class="tick" text-anchor="middle">0</text>
+<line x1="349.6" y1="35" x2="349.6" y2="139" class="grid"/>
+<text x="349.6" y="151" class="tick" text-anchor="middle">+10</text>
+<line x1="379.4" y1="35" x2="379.4" y2="139" class="grid"/>
+<text x="379.4" y="151" class="tick" text-anchor="middle">+20</text>
+<line x1="409.2" y1="35" x2="409.2" y2="139" class="grid"/>
+<text x="409.2" y="151" class="tick" text-anchor="middle">+30</text>
+<line x1="439" y1="35" x2="439" y2="139" class="grid"/>
+<text x="439" y="151" class="tick" text-anchor="middle">+40</text>
+<line x1="290" y1="139" x2="439" y2="139" class="axis"/>
+<text x="5" y="52" class="label bold" text-anchor="start">Polished drafts</text>
+<g data-stratum="polished" data-comparator="MaxH" data-estimate="8.3" data-low="0.8" data-high="15.8">
+<line x1="147.184" y1="49" x2="191.884" y2="49" class="mark" stroke="#336C75"/>
+<line x1="147.184" y1="46.5" x2="147.184" y2="51.5" class="mark" stroke="#336C75"/>
+<line x1="191.884" y1="46.5" x2="191.884" y2="51.5" class="mark" stroke="#336C75"/>
+<circle cx="169.534" cy="49" r="2.4" fill="#336C75" class="point"/>
+</g>
+<g data-stratum="polished" data-comparator="DP" data-estimate="3.3" data-low="-3.3" data-high="10.0">
+<line x1="309.966" y1="49" x2="349.6" y2="49" class="mark" stroke="#B97642"/>
+<line x1="309.966" y1="46.5" x2="309.966" y2="51.5" class="mark" stroke="#B97642"/>
+<line x1="349.6" y1="46.5" x2="349.6" y2="51.5" class="mark" stroke="#B97642"/>
+<rect x="327.234" y="46.6" width="4.8" height="4.8" fill="#B97642" class="point"/>
+</g>
+<text x="5" y="65" class="label bold" text-anchor="start">Outline drafts</text>
+<g data-stratum="outline" data-comparator="MaxH" data-estimate="24.2" data-low="14.2" data-high="34.2">
+<line x1="187.116" y1="62" x2="246.716" y2="62" class="mark" stroke="#336C75"/>
+<line x1="187.116" y1="59.5" x2="187.116" y2="64.5" class="mark" stroke="#336C75"/>
+<line x1="246.716" y1="59.5" x2="246.716" y2="64.5" class="mark" stroke="#336C75"/>
+<circle cx="216.916" cy="62" r="2.4" fill="#336C75" class="point"/>
+</g>
+<g data-stratum="outline" data-comparator="DP" data-estimate="5.0" data-low="-2.5" data-high="12.5">
+<line x1="312.35" y1="62" x2="357.05" y2="62" class="mark" stroke="#B97642"/>
+<line x1="312.35" y1="59.5" x2="312.35" y2="64.5" class="mark" stroke="#B97642"/>
+<line x1="357.05" y1="59.5" x2="357.05" y2="64.5" class="mark" stroke="#B97642"/>
+<rect x="332.3" y="59.6" width="4.8" height="4.8" fill="#B97642" class="point"/>
+</g>
+<text x="5" y="91" class="label" text-anchor="start">Economics and finance</text>
+<g data-stratum="econ" data-comparator="MaxH" data-estimate="23.3" data-low="8.3" data-high="38.3">
+<line x1="169.534" y1="88" x2="258.934" y2="88" class="mark" stroke="#336C75"/>
+<line x1="169.534" y1="85.5" x2="169.534" y2="90.5" class="mark" stroke="#336C75"/>
+<line x1="258.934" y1="85.5" x2="258.934" y2="90.5" class="mark" stroke="#336C75"/>
+<circle cx="214.234" cy="88" r="2.4" fill="#336C75" class="point"/>
+</g>
+<g data-stratum="econ" data-comparator="DP" data-estimate="6.7" data-low="-5.0" data-high="18.3">
+<line x1="304.9" y1="88" x2="374.334" y2="88" class="mark" stroke="#B97642"/>
+<line x1="304.9" y1="85.5" x2="304.9" y2="90.5" class="mark" stroke="#B97642"/>
+<line x1="374.334" y1="85.5" x2="374.334" y2="90.5" class="mark" stroke="#B97642"/>
+<rect x="337.366" y="85.6" width="4.8" height="4.8" fill="#B97642" class="point"/>
+</g>
+<text x="5" y="104" class="label" text-anchor="start">Computer science</text>
+<g data-stratum="cs" data-comparator="MaxH" data-estimate="18.3" data-low="6.7" data-high="30.0">
+<line x1="164.766" y1="101" x2="234.2" y2="101" class="mark" stroke="#336C75"/>
+<line x1="164.766" y1="98.5" x2="164.766" y2="103.5" class="mark" stroke="#336C75"/>
+<line x1="234.2" y1="98.5" x2="234.2" y2="103.5" class="mark" stroke="#336C75"/>
+<circle cx="199.334" cy="101" r="2.4" fill="#336C75" class="point"/>
+</g>
+<g data-stratum="cs" data-comparator="DP" data-estimate="8.3" data-low="-3.3" data-high="20.0">
+<line x1="309.966" y1="101" x2="379.4" y2="101" class="mark" stroke="#B97642"/>
+<line x1="309.966" y1="98.5" x2="309.966" y2="103.5" class="mark" stroke="#B97642"/>
+<line x1="379.4" y1="98.5" x2="379.4" y2="103.5" class="mark" stroke="#B97642"/>
+<rect x="342.134" y="98.6" width="4.8" height="4.8" fill="#B97642" class="point"/>
+</g>
+<text x="5" y="117" class="label" text-anchor="start">Clinical biomedicine</text>
+<g data-stratum="bio" data-comparator="MaxH" data-estimate="11.7" data-low="0.0" data-high="23.3">
+<line x1="144.8" y1="114" x2="214.234" y2="114" class="mark" stroke="#336C75"/>
+<line x1="144.8" y1="111.5" x2="144.8" y2="116.5" class="mark" stroke="#336C75"/>
+<line x1="214.234" y1="111.5" x2="214.234" y2="116.5" class="mark" stroke="#336C75"/>
+<circle cx="179.666" cy="114" r="2.4" fill="#336C75" class="point"/>
+</g>
+<g data-stratum="bio" data-comparator="DP" data-estimate="-1.7" data-low="-6.7" data-high="3.3">
+<line x1="299.834" y1="114" x2="329.634" y2="114" class="mark" stroke="#B97642"/>
+<line x1="299.834" y1="111.5" x2="299.834" y2="116.5" class="mark" stroke="#B97642"/>
+<line x1="329.634" y1="111.5" x2="329.634" y2="116.5" class="mark" stroke="#B97642"/>
+<rect x="312.334" y="111.6" width="4.8" height="4.8" fill="#B97642" class="point"/>
+</g>
+<text x="5" y="130" class="label" text-anchor="start">Statistics and engineering</text>
+<g data-stratum="stat" data-comparator="MaxH" data-estimate="11.7" data-low="0.0" data-high="23.3">
+<line x1="144.8" y1="127" x2="214.234" y2="127" class="mark" stroke="#336C75"/>
+<line x1="144.8" y1="124.5" x2="144.8" y2="129.5" class="mark" stroke="#336C75"/>
+<line x1="214.234" y1="124.5" x2="214.234" y2="129.5" class="mark" stroke="#336C75"/>
+<circle cx="179.666" cy="127" r="2.4" fill="#336C75" class="point"/>
+</g>
+<g data-stratum="stat" data-comparator="DP" data-estimate="3.3" data-low="-5.0" data-high="13.3">
+<line x1="304.9" y1="127" x2="359.434" y2="127" class="mark" stroke="#B97642"/>
+<line x1="304.9" y1="124.5" x2="304.9" y2="129.5" class="mark" stroke="#B97642"/>
+<line x1="359.434" y1="124.5" x2="359.434" y2="129.5" class="mark" stroke="#B97642"/>
+<rect x="327.234" y="124.6" width="4.8" height="4.8" fill="#B97642" class="point"/>
+</g>
+<text x="277" y="160" class="small" text-anchor="middle">Faithfulness difference (percentage points)</text>
+</svg>

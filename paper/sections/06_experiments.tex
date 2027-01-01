@@ -1,62 +1,87 @@
-\section{Experimental Setup}
+\section{Experiments}
 \label{sec:experiments}
+Scientific text revision aims to improve scientific expression while preserving the original claims. We study this process from three related but distinct aspects.
+
+Faithfulness measures claim preservation, the extent of revision describes how much the original text changes, and editorial gain concerns the change in writing quality relative to the draft.
+We use the verification records described in Section~\ref{sec:method} to study the relations among claim preservation, candidate selection, and editorial gain.
+
+\subsection{Experimental Setup}
 \label{sec:exp_setup}
-We compare five rewriting policies on the same drafts. The unchanged draft provides a baseline for the editorial work each policy leaves to the author.
+\paragraph{Test Drafts.}
+Scientific papers across disciplines contain different types of quantitative expressions, comparisons, and qualifications.
+To cover these forms of expression, we select 60 papers from each of four domains: economics and finance, computer science, clinical biomedicine, and statistics and engineering.
+The 240 papers precede November 2022 and include 200 arXiv papers and 40 CC-BY open-access articles from Europe PMC.
 
-\subsection{Datasets}
-We sample one paragraph from each of 240 papers published before November 2022. We draw 200 papers from arXiv and 40 CC-BY articles from EuropePMC. Each of four fields contributes 60 papers. The fields are economics and finance, computer science, clinical biomedicine, and statistics and engineering.
+Each paper provides a paragraph containing quantitative claims, from which we construct a draft for revision.
+Drafts in scientific writing may result from polishing existing text or developing new prose from research materials. We construct experimental inputs in two ways.
+DeepSeek-V4.1-Flash produces 120 drafts by polishing the original passages. DeepSeek-V4.1-Flash and Gemini-3.8-Flash-Low generate the other 120 drafts from outlines.
+All policies revise the same 240 drafts, allowing paired comparisons on individual texts.
+The original 240 passages are used separately to evaluate authorship detectors. Test papers are disjoint from the papers used to train, develop, or calibrate the generator, entailment model, and detectors.
 
-Each paper supplies one machine draft for the paired study. DeepSeek-V4.1-Flash polished 120 source passages. DeepSeek-V4.1-Flash and Gemini-3.8-Flash-Low generated the other 120 drafts from outlines. All policies revise the same drafts. We reserve the original 240 human passages for a separate evaluation of authorship detectors. No test paper contributes to generator or verifier training, development, or detector calibration (Appendix~\ref{app:repro}).
+\paragraph{Rewriting Policies.}
+To compare direct revision with staged verification, we use a direct polishing policy and four rewriting policies that share the same generator.
+Direct polishing (DP) uses DeepSeek-V4.1-Flash to revise the entire paragraph in a single pass, with instructions to preserve its scientific claims.
+Full verification (Full) uses the rule checks, bidirectional entailment, and sentence and paragraph reviews described in Section~\ref{sec:method}.
 
-\subsection{Baselines and Implementation}
-Direct polishing (DP) gives DeepSeek-V4.1-Flash one opportunity to edit the paragraph (non-thinking JSON mode, temperature 0.7). Four other policies use Qwen3-4B-Base with rank-128 LoRA to generate candidates.
-\begin{itemize}[leftmargin=*,nosep]
-\item Without critic (WoC) favors large edits by maximizing $R+0.15H$ after Stages~1 and~2.
-\item Entailment-first (MaxH) chooses the highest $H$ from the same pool as WoC.
-\item Full runs all three stages with DeepSeek-V4.1-Flash as the reasoning critic (thinking enabled, temperature 0).
-\item Stage~1+3 skips the online entailment filter while retaining the rules and critic.
-\end{itemize}
-Full uses 1,822 remote calls for 240 drafts. DP uses 240, and the two critic-free selectors use none. The comparisons therefore measure the policies as implemented, with unequal inference budgets.
+To examine the relationship between verification and the extent of revision, we compare two candidate selection strategies.
+The policy without a critic (WoC) selects candidates that pass the first two stages using edit rate and entailment score. Entailment-first (MaxH) selects the candidate with the highest entailment score from the same pool.
+Let $H$ denote the harmonic mean of the forward and backward entailment probabilities:
+\begin{equation}
+H=\frac{2p_f p_b}{p_f+p_b}.
+\end{equation}
+WoC maximizes $R+0.15H$, whereas MaxH maximizes $H$. The two policies emphasize different aspects of candidate selection.
+We also use Stage~1+3, which retains rule checks and sentence and paragraph reviews while skipping online entailment checks, to examine the role of the entailment filter.
+Each policy follows its own inference procedure and budget. Appendix~\ref{app:repro} provides implementation details, sampling settings, and critic call records.
 
-\subsection{Evaluation Protocol}
-We separate two questions. Could an author use the prose as written? Does it preserve the claims in the draft? In Wave~1, Gemini-4-Neon-Medium (Judge~A) and Gemini-4-Carbon-Medium (Judge~B) assessed the input, DP, WoC, and Full without seeing system names.
+\paragraph{Evaluation Protocol.}
+To measure editorial gains, evaluation needs to consider the quality of both the revised text and the original draft.
+We assess writing quality and claim preservation in two separate passes. The rewriting policy is not revealed for any text.
 
-\paragraph{Scoring.}
-Pass~1 presents each text on its own. A score of 1 indicates severe defects. A 2 calls for substantial revision, a 3 allows light copy-editing and a 4 permits verbatim use. Pass~2 presents the source and revision together for judgments of faithfulness, ten error types and any new defects.
+In the first pass, each draft and revised text is assessed separately. We use a four-point scale to measure how much further editing the text requires.
+A score of 1 indicates severe defects, 2 substantial revision, 3 light copy-editing, and 4 readiness for verbatim use.
+In the second pass, the judges receive the source and revised text together. They assess claim preservation and record error types and newly introduced writing defects.
+Both evaluations are performed by Gemini-4-Neon-Medium and Gemini-4-Carbon-Medium. The authors confirm all ratings from the two judges.
 
-A text is \emph{ready} if both scores are 4. A rewrite is \emph{faithful} if both Pass~2 ratings approve it. Unchanged inputs are faithful by definition. Faithful and publishable (F\&Pub.) requires faithfulness and two scores of at least 3. Faithful and ready (F\&Dir.) requires faithfulness and two scores of 4.
+A revision is faithful when both judges approve its claim preservation. A text is ready for verbatim use when both judges assign a score of 4.
+We use two joint criteria to assess whether revisions meet the requirements of scientific writing.
+Faithful and publishable (F\&Pub.) requires faithfulness and two writing scores of at least 3. Faithful and ready (F\&Dir.) requires faithfulness and two scores of 4.
 
-\paragraph{Evaluation waves.}
-Wave~2 added MaxH and Stage~1+3. We reused Wave~1 ratings for 186 identical rewrites of the same drafts. The same two Gemini judges assessed the remaining 294 rewrites in both passes (Appendix~\ref{app:paired}). In both waves, the authors manually reviewed and confirmed every rating from both Gemini judges without changing any of their original scores.
+The unchanged draft preserves its claims by identity and provides a reference for writing quality.
+Let $A(z)$ indicate whether a text $z$ is ready for verbatim use. For faithful revisions, we compare $A(y)$ with $A(x)$ to distinguish newly ready, unchanged, and no longer ready texts.
+The paired evaluation allows us to relate claim preservation and the extent of revision to editorial gains, taking the original writing quality into account.
 
-\paragraph{Agreement.}
-Across all six conditions, the two judges agreed on 93.8\% of faithfulness decisions and 90.9\% of readiness decisions.
+\paragraph{Evaluation Design.}
+The first evaluation wave covers unchanged inputs, direct polishing, WoC, and Full. The second wave adds MaxH and Stage~1+3.
+We reuse ratings for 186 revisions identical to earlier outputs and evaluate the remaining 294 revisions with the same two judges.
+Between the two evaluation waves, we select faithfulness, F\&Pub., and F\&Dir.\ as the endpoints for comparisons between Full and the four other rewriting policies.
+We use two-sided exact McNemar tests for paired comparisons and apply Holm correction across the 12 paired tests. We compute 95\% paired confidence intervals using 10,000 bootstrap resamples at the paper level.
 
-On blind repeats across waves, the joint decision was unchanged for 33 of 36 texts on readiness and 22 of 27 pairs on faithfulness. The other five pairs passed the faithfulness criterion only in Wave~2.
-
-\paragraph{Paired comparisons.}
-We compare Full with each of the four other rewriting policies on faithfulness, F\&Pub., and F\&Dir. We selected these endpoints between waves without preregistration and applied Holm correction across the 12 exact two-sided McNemar tests after data collection (Table~\ref{tab:holm12}). For 95\% bootstrap intervals, we resampled papers 10,000 times, keeping all ratings for each paper together.
-
-\section{Results}
+\subsection{Claim Meaning}
 \label{sec:main_results}
-We first ask what numerical matching misses. We then compare policies on the same drafts and examine which edits leave the author with usable prose.
+Scientific text revision first requires identifying what should be preserved. The meaning of a scientific claim depends on the numerical value together with its associated entity, comparison, and conditions.
+Figure~\ref{fig:rule} illustrates a change in this relation. Both the source and revised text contain the same odds ratio of 0.86, but the revision without the critic changes the model associated with the estimate.
 
-\begin{figure}[!t]
+\begin{figure*}[!t]
 \centering
-\includegraphics[width=\linewidth]{figures/same_numbers.pdf}
-\caption{Faithfulness judgments for 240 Full rewrites by numerical sequence match. Of the eight matches without joint approval, three split the vote. The lower panel shows the five that both judges rejected (Table~\ref{tab:five}).}
+\includegraphics[width=\textwidth]{figures/same_numbers.pdf}
+\caption{\textbf{Claim preservation beyond numerical agreement.} Panel~(a) shows faithfulness judgments among rewrites with identical ordered numerical expressions. Counts follow the legend order. Panel~(b) shows dual-rater counts for selected error types on all 240 drafts per policy. Error types may overlap.}
 \label{fig:digits}
-\end{figure}
+\end{figure*}
 
-\subsection{Numerical Agreement Does Not Guarantee Faithfulness}
+\paragraph{Numerical Agreement.}
+To examine whether this phenomenon occurs in other revisions, we first consider outputs that preserve the entire numerical sequence of the source.
+Among the 240 Full revisions, 140 preserve the entire numerical sequence. Eight lack joint approval for faithfulness, including five rejected by both judges and three on which the judges disagree (Figure~\ref{fig:digits}a).
+Among the remaining 100 revisions with different numerical sequences, eight also lack joint approval.
+We examine changes in claims when numerical expressions remain unchanged. Such changes include shifts in the scope and strength of the claims.
+For example, a clinical draft can be read as describing a decision rule, whereas both judges interpret the revision as reporting an observed result. The source also admits another reading (Table~\ref{tab:qual_cases}). In a separate example, both judges identify a change in the strength of a claim when \emph{indicate} is replaced with \emph{suggest}.
+We observe similar cases under direct polishing and WoC. Numerical expressions can be compared directly, but assessing revised claims also requires understanding their relations to the surrounding text.
 
-Matching the numbers left some changes in meaning undetected. Among the 140 verified rewrites that preserved the entire sequence of numerical expressions, eight lacked joint approval. Eight of the 100 rewrites with different sequences also lacked joint approval (Figure~\ref{fig:digits}). These judgments concern fidelity to the input. The input itself can be wrong.
-
-The eight cases with matching numbers range from a shift in certainty to an apparent change in what the study found. Both judges read the Methods draft in Table~\ref{tab:qual_cases} as specifying a decision rule and the verified rewrite as reporting a result. The draft also admits the latter reading. This was the only case in which both judges assigned a hard error. At the other extreme, both treated the change from \emph{indicate} to \emph{suggest} as a difference in nuance. Table~\ref{tab:five} gives the severity judgments for all five joint rejections. In the remaining three cases, one judge flagged a nuance and the other approved the rewrite.
-
-Figure~\ref{fig:rule} illustrates why even matching the surrounding nouns can be misleading. Both WoC and Full mention both models, but WoC attaches the estimate to the univariate model alone. In the verified revision, the words \emph{in both} make the scope explicit (Table~\ref{tab:qual_cases}).
-
-The judges also jointly rejected 12 of 183 direct polishes and 52 of 125 WoC outputs with matching numerical sequences (Table~\ref{tab:literal}). Each policy preserved the sequence on a different subset of drafts. We therefore use all 240 inputs for the paired comparisons below.
+\paragraph{Claim Preservation across Policies.}
+The policies preserve numerical sequences on different subsets of drafts. We therefore compare the policies across all 240 input drafts.
+Among WoC and Full, which share the same local generator, scope errors show the largest observed difference (Figure~\ref{fig:digits}b). Both judges identify scope errors in 51 WoC revisions and two Full revisions, compared with numerical errors in three and zero revisions, respectively.
+Full produces 224 revisions jointly rated faithful, compared with 106 under WoC. Their mean masked edit rates are 35.2\% and 45.8\%, respectively (Table~\ref{tab:main_results}).
+Direct polishing produces 214 faithful revisions. The estimated faithfulness difference between Full and direct polishing is 4.2 percentage points (95\% CI $-0.8$ to $9.2$, adjusted $p=.397$).
+These results distinguish the content of a claim from its numerical form. The preservation achieved by different rewriting policies also depends on how candidate revisions are generated and selected.
 
 \begin{table*}[!t]
 \centering\small
@@ -76,35 +101,49 @@ Entailment-first$^\dagger$ & 36.3 & 0.9 & 2.41 & 7.5 & 77.1 & 30.0 & 5.0\\
 Stage~1+3$^\dagger$ & 35.9 & 7.0 & 2.67 & 15.8 & 93.3 & 47.1 & 15.0\\
 \bottomrule
 \end{tabular*}
-\caption{Claim preservation and editorial quality on the same 240 drafts. All values are percentages except mean score (1--4). Edit rate averages masked paragraph changes. Fallback is the percentage of 1,459 units retained. Ready requires two scores of 4. F\&Pub.\ combines faithfulness with scores of 3 or 4. F\&Dir.\ requires faithfulness and two scores of 4. $^\dagger$Includes Wave~2 ratings.}
+\caption{\textbf{Claim preservation and editorial quality on the same 240 drafts.} All values are percentages except mean score (1--4). Edit rate averages masked paragraph changes. Fallback is the percentage of 1,459 units retained. Ready requires two scores of 4. F\&Pub.\ combines faithfulness with scores of 3 or 4. F\&Dir.\ requires faithfulness and two scores of 4. $^\dagger$Includes Wave~2 ratings.}
 \label{tab:main_results}
 \end{table*}
 
+\subsection{Verification and Edit Extent}
+\label{sec:analysis}
+A scientific claim can be expressed in several ways. Once candidate revisions satisfy the requirements for claim preservation, a rewriting policy still needs to choose among those expressions.
+We use the verification records in Section~\ref{sec:method} to examine how entailment checks, candidate ranking, and source retention shape the final revisions.
+
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth]{figures/editorial_gap.pdf}
-\caption{What changed for the same 240 drafts? In panel (a), bar length counts texts ready for verbatim use. The solid portion also passes the faithfulness check. In panel (b), gains count drafts that newly meet both criteria. Losses count previously ready drafts that now fail one or both. The unchanged input is faithful by definition.}
-\label{fig:gap}
+\includegraphics[width=\textwidth]{figures/fig4_verification_analysis.pdf}
+\caption{\textbf{Candidate checks and verification actions.} Panel~(a) shows Stage~2 screening at a threshold of 0.50 and the critic's verdicts on rejected candidates. Panel~(b) shows recall and false rejection relative to critic verdicts at seven threshold settings. Panel~(c) shows net gain in faithful drafts over MaxH by Full's observed actions. The comparison is cross-wave and exploratory.}
+\label{fig:verification_actions}
 \end{figure*}
 
-\subsection{Claim Preservation across Rewriting Policies}
+\paragraph{Entailment on Generated Candidates.}
+Adaptation increases unidirectional entailment AUROC on development pairs from 0.913 to 0.998. At inference, however, the model encounters alternative expressions generated by a language model.
+The entailment filter rejects 104 of the 4,962 candidates that pass the rule checks. Independent sentence review identifies 71 of these rejected candidates as unfaithful (Figure~\ref{fig:verification_actions}a).
+At the current threshold, the entailment filter detects 4.3\% of the candidates judged unfaithful by the critic. On generated candidates, the bidirectional entailment score achieves an AUROC of 0.638 relative to the critic's judgments.
+The two evaluations use different text pairs, scoring directions, and reference labels. The results on generated candidates highlight the challenge of distinguishing expressions with similar entailment scores but different scientific meanings.
+Entailment scores on generated candidates cluster near 0.99. Raising the threshold to 0.99 increases recall of candidates judged unfaithful to 43.4\%, while rejecting 24.5\% of candidates judged faithful (Figure~\ref{fig:verification_actions}b).
+The entailment threshold therefore affects both the removal of unfaithful candidates and the alternatives available for subsequent selection.
 
-Among the errors the judges flag, changes in scope show the widest gap between full verification and edit-seeking selection. Both judges identify such changes in 51 WoC drafts and only two Full drafts. For numerical errors the corresponding counts are three and zero (Table~\ref{tab:error_taxonomy}). A check confined to magnitudes would miss the most common error the judges identified in WoC.
+\paragraph{Candidate Selection.}
+Satisfying the same verification criteria does not imply that candidates change the wording to the same extent. We examine the candidate sets that pass sentence review under Full.
+Replacing the most-edited candidate with the least-edited candidate changes 832 of 1,316 selections. Mean edit rate falls from 40.8\% to 31.2\%, with the same mean entailment score.
+Claim preservation therefore does not uniquely determine the amount of revision. The extent of editing also depends on the candidate pool and the selection policy.
 
-The judges rate 224 verified rewrites faithful, compared with 106 under WoC (Table~\ref{tab:main_results}). The policies differ in how extensively they revise the text as well as in how they screen candidates. Full changes 35.2\% of the masked text on average, compared with 45.8\% for WoC.
+\paragraph{Source Retention.}
+In addition to selecting alternative expressions, the verification framework can request new candidates or retain source text. We examine these actions by comparing Full with MaxH.
+Their mean edit rates are 35.2\% and 36.3\%, respectively, but Full produces 39 more faithful revisions than MaxH (adjusted $p<.0001$). The comparison spans evaluation waves.
+We group the 240 drafts by the actions taken under Full: selection only, retry or substitution, and source retention.
+Full retains 7.9\% of sentence units, affecting 90 drafts. These drafts account for 28 of the 39 net gains in faithful revisions (Figure~\ref{fig:verification_actions}c).
+This exploratory grouping identifies the rewriting actions associated with differences in faithfulness. Verification policies affect not only candidate scores but also which forms of expression are ultimately retained.
 
-Direct polishing comes much closer, with 214 faithful drafts. The estimated advantage of full verification is 4.2 percentage points (95\% CI $-0.8$ to $+9.2$, adjusted $p=.397$). The interval leaves open both a small disadvantage and a meaningful gain. The difference is clearer when we ask which drafts an author could use as written.
+\paragraph{Verification Components.}
+We further compare Full with Stage~1+3, which skips online entailment checks, to examine how entailment filtering affects the final revisions.
+Removing the entailment filter leaves 183 revisions unchanged and alters the remaining 57 outputs.
+The two policies produce the same number of faithful revisions, but the individual drafts passing evaluation differ. Each policy wins four pairs on faithfulness and five pairs on the joint faithfulness and readiness criterion.
+When light copy-editing is acceptable, Stage~1+3 produces 113 faithful and publishable revisions, compared with 102 under Full (adjusted $p=.030$). The 57 changed outputs differ in both policy and evaluation wave.
+For the comparison between Full and WoC, we examine the 118 drafts for which Full completes the revision through candidate selection alone.
+Within this group, 44 drafts pass the faithfulness criterion under Full alone, while four pass under WoC alone. Differences associated with candidate review and ranking are thus also observed in drafts without source retention.
 
-\subsection{Which Drafts Become Usable?}
-
-Direct polishing yielded nearly twice as many faithful drafts ready for verbatim use as full verification (69 versus 36). The gap was 13.8 percentage points (95\% CI 8.8 to 19.2). Each judge favored direct polishing individually (Tables~\ref{tab:holm12} and~\ref{tab:per_rater_paired}).
-
-The gap was already present before the judges saw the sources. They rated 78 direct polishes and 37 verified rewrites ready for use. Checking faithfulness then narrowed the gap (Figure~\ref{fig:gap}a). Direct polishing also led when light copy-editing was acceptable (adjusted $p=.018$).
-
-\paragraph{What did the edit add?}
-In a post hoc analysis, we paired each rewrite with its input in Wave~1 (Figure~\ref{fig:gap}b). Among the 188 drafts that initially needed editing, direct polishing brought 30 up to the joint standard. Full verification brought nine.
-
-But edits can also introduce problems. Of the 52 inputs rated ready at the outset, 25 fell short after verification and 13 after direct polishing. In 21 of those 25 verified rewrites, both judges still approved the claims. Only the prose rating kept them below the threshold (Table~\ref{tab:input_pairs}).
-
-\paragraph{A faithful paragraph that still needs editing.}
-One draft described five colored curves. The verified rewrite devotes a sentence to each. The descriptions of the blue and green curves end identically, with \emph{and then goes back to 0}. Direct polishing combines the green and orange curves in one sentence, putting their peaks side by side. Both judges accepted the claims in both versions. They flagged repetition in the verified paragraph and rated only the direct polish ready for use (Appendix~\ref{app:transitions}).
+Together, these observations distinguish the acceptance criteria for candidate revisions from the ranking rule used to select among them. Both determine the extent of editing in the resulting text.
+The extent of revision measures how much the text changes, but does not indicate whether those changes address problems in the original draft. We next examine the editorial gains of revisions that preserve the original claims.

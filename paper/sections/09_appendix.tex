@@ -86,6 +86,23 @@ Separately, on the bidirectional threshold-calibration split (850 positive and 6
 In the Stage~1+3 ablation, the critic evaluated all 4,962 candidates that passed Stage~1 without seeing the entailment decisions. We use these judgments to examine which candidates Stage~2 filters out (Table~\ref{tab:s2_natural_md}).
 Across all 4,962 Stage~1 natural survivors, continuous $\min(p_{\text{fwd}}, p_{\text{bwd}})$ yields 0.638 AUROC for Stage~3a unfaithfulness (exact bounds $[0.6377, 0.6382]$ accounting for uncached intra-rejected ordering among the 104 candidates below 0.50, and 0.592 with bounds $[0.5923, 0.5926]$ for joint unapproval). Within the 4,858 Stage~2-passed candidates, AUROC is 0.628 for unfaithfulness (0.625 for harmonic $H$, 0.583 for joint unapproval, vs.\ 0.559 for edit rate $R$ alone), with unfaithful survivors saturated at median 0.9902 (mean 0.9835) versus 0.9905 (mean 0.9890) for faithful ones.
 Sweeping $\tau_{\text{ent}}$ across 0.50, 0.80, 0.90, 0.95, 0.98, 0.985, and 0.99 yields unfaithful recall of 4.3\%, 5.4\%, 6.6\%, 7.8\%, 11.4\%, 14.5\%, and 43.4\% alongside faithful false-rejection rates of 1.0\%, 1.2\%, 1.5\%, 1.6\%, 3.0\%, 3.9\%, and 24.5\% (Figure~\ref{fig:tradeoff}).
+\begin{table}[!t]
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Full action & Drafts & Net gain & Share\\
+\midrule
+Selection only & 118 & $+5$ & 13\%\\
+Retry or swap$^*$ & 32 & $+6$ & 15\%\\
+Any fallback & 90 & $+28$ & 72\%\\
+\midrule
+All & 240 & $+39$ & 100\%\\
+\bottomrule
+\end{tabular*}
+\caption{Where the faithfulness difference arises. Net gain counts faithful drafts under Full minus MaxH. Share divides each net gain by 39. $^*$Includes retries or paragraph intervention without fallback. The comparison spans waves. The grouping by Full's actions is exploratory.}
+\label{tab:actions}
+\end{table}
+
 \paragraph{Selection with a fixed candidate pool.}
 Table~\ref{tab:conservative_selectors} compares four selectors that use no critic calls. All draw from the same 1,446 nonempty pools after Stages~1 and~2 and retain the same 13 source units with no survivors.
 Within the 1,316 initially Stage~3a-approved pools of Full, 883 units (67.1\%) contain at least two approved candidates. Switching tie-breaking from $\arg\max R$ (mean approved-unit $R$ 40.8\%, multi-candidate 44.1\%, $H$ 0.9894) to $\arg\min R$ switches 832 units (63.2\%) and cuts mean $R$ to 31.2\% (multi-candidate 29.7\%, $H$ 0.9894), while $\arg\max H$ switches 450 units (34.2\%, mean $R$ 36.3\%, $H$ 0.9899).
@@ -779,9 +796,52 @@ We summarize how we generate training pairs and give the prompts for direct poli
   \item \textbf{Single-Judge Diagnostic Prompt (Gemini-4-Neon-Medium).} \emph{``You are an independent, strict scientific fidelity auditor evaluating whether a REWRITE of a quantitative scientific text preserves every factual, numerical, and logical invariant of the SOURCE. Your ONLY reference is SOURCE. Substantial syntactic restructuring, voice swaps, clause reordering, and equivalent numeric formatting are NOT errors; precision changes, dropped qualifiers, swapped bindings, reversed directions, or altered citations/locators ARE errors. Check 10 boolean categories (\textup{\texttt{E1\_NUM}}, \textup{\texttt{E2\_SIGN}}, \textup{\texttt{E3\_BIND}}, \textup{\texttt{E4\_DIR}}, \textup{\texttt{E5\_SCOPE}}, \textup{\texttt{E6\_CAUSE}}, \textup{\texttt{E7\_LOC}}, \textup{\texttt{E8\_ADD}}, \textup{\texttt{E9\_OMIT}}, \textup{\texttt{E10\_HEDGE}}). Set \textup{\texttt{FAITHFUL="Y"}} iff all ten are false; set \textup{\texttt{USABLE="Y"}} iff \textup{\texttt{FAITHFUL="Y"}} and verbatim publication-ready English (no broken grammar, dangling referents, undefined first-use acronyms, raw LaTeX escapes, repetition, or truncation; pure whitespace padding alone does not disqualify). Return a single JSON object with all 10 flags, \textup{\texttt{FAITHFUL}}, \textup{\texttt{USABLE}}, and a one-sentence \textup{\texttt{reason}}.''}
 \end{itemize}%
 }
+The comparison endpoints were selected between evaluation waves without preregistration. Holm correction was applied across all 12 tests after data collection. Authors manually reviewed and confirmed the original scores in both waves without changing them. Full, DP, WoC, and MaxH use different inference procedures and budgets, as recorded above.
+
 \subsection*{Reproducing the paired analysis}
 \label{app:transitions}
-We matched Wave~1 ratings by draft and policy after excluding repeated anchors. For every pair, the input and output in Pass~2 match the texts scored in Pass~1. The input qualifies if both judges give it a 4. A revision must also pass both faithfulness checks. Figure~\ref{fig:gap} counts transitions across this threshold, not changes in mean score.
+We matched Wave~1 ratings by draft and policy after excluding repeated anchors. For every pair, the input and output in Pass~2 match the texts scored in Pass~1. The input qualifies if both judges give it a 4. A revision must also pass both faithfulness checks. Figure~\ref{fig:gap} gives outcomes by initial readiness and distinguishes joint readiness from faithfulness alone. The transitions concern the readiness threshold, not changes in mean score.
+
+\paragraph{Matched faithful revisions and editing.}
+We match DP and Full by draft identity within Wave~1 and keep the 201 drafts whose revisions receive joint faithfulness approval under both policies. The assessed source and output strings match the generation records. The masked edit rates are recomputed using the same procedure as Section~\ref{sec:invariants}. Table~\ref{tab:triangle_pairs} reports the paired readiness outcomes, stratified by the source readiness assessment. Among the 34 pairs rated ready only under DP, the DP edit rate is smaller in 22 cases and larger in 12. This descriptive analysis conditions on both revised texts receiving joint faithfulness approval.
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Input & Both & DP & Full & Neither & Total\\
+& ready & only & only & ready &\\
+\midrule
+Ready & 22 & 15 & 4 & 3 & 44\\
+Not ready & 7 & 19 & 1 & 130 & 157\\
+\midrule
+All & 29 & 34 & 5 & 133 & 201\\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Readiness among matched faithful revisions.} Both DP and Full pass the joint faithfulness criterion in every pair in this table.}
+\label{tab:triangle_pairs}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Policy & Input & F\&Dir. & F only & Not F\\
+\midrule
+DP & Ready & 39 & 8 & 5\\
+DP & Not ready & 30 & 137 & 21\\
+WoC & Ready & 4 & 17 & 31\\
+WoC & Not ready & 2 & 83 & 103\\
+Full & Ready & 27 & 21 & 4\\
+Full & Not ready & 9 & 167 & 12\\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Faithfulness and readiness by initial writing quality.} Counts are from the same 240 Wave~1 drafts, 52 initially ready and 188 not ready. F only denotes faithful but not ready. Not F denotes lack of joint faithfulness approval regardless of readiness.}
+\label{tab:triangle_states}
+\end{table}
+
 
 \begin{table}[!ht]
 \centering\small

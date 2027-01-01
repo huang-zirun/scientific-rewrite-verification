@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2020" height="750" viewBox="0 0 2020 750" role="img"><title>(a) 相同数值序列 / (b) 错误类型</title>
+<rect x="0" y="0" width="2020" height="750" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<line x1="1001" y1="20" x2="1001" y2="725" stroke="#CBD3D2" stroke-width="1.7815277777777778"/>
+<text x="37" y="56" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="44.53819444444444" font-weight="700" fill="#243237" text-anchor="start">(a) 相同数值序列</text>
+<text x="1040" y="56" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="44.53819444444444" font-weight="700" fill="#243237" text-anchor="start">(b) 错误类型</text>
+<rect x="45" y="93" width="32" height="27" fill="#336C75" stroke="#336C75" stroke-width="2.4496006944444444"/>
+<text x="90" y="117" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="41.420520833333335" font-weight="400" fill="#243237" text-anchor="start">两位认可</text>
+<rect x="350" y="93" width="32" height="27" fill="#FCF5ED" stroke="#B97642" stroke-width="2.4496006944444444"/>
+<text x="395" y="117" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="41.420520833333335" font-weight="400" fill="#243237" text-anchor="start">意见不一致</text>
+<rect x="625" y="93" width="32" height="27" fill="#B97642" stroke="#B97642" stroke-width="2.4496006944444444"/>
+<text x="670" y="117" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="41.420520833333335" font-weight="400" fill="#243237" text-anchor="start">两位拒绝</text>
+<line x1="245.0" y1="155" x2="245.0" y2="619" stroke="#CBD3D2" stroke-width="2.4496006944444444"/>
+<text x="245.0" y="651" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="400" fill="#243237" text-anchor="middle">0%</text>
+<line x1="407.5" y1="155" x2="407.5" y2="619" stroke="#CBD3D2" stroke-width="1.7815277777777778"/>
+<text x="407.5" y="651" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="400" fill="#243237" text-anchor="middle">25%</text>
+<line x1="570.0" y1="155" x2="570.0" y2="619" stroke="#CBD3D2" stroke-width="1.7815277777777778"/>
+<text x="570.0" y="651" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="400" fill="#243237" text-anchor="middle">50%</text>
+<line x1="732.5" y1="155" x2="732.5" y2="619" stroke="#CBD3D2" stroke-width="1.7815277777777778"/>
+<text x="732.5" y="651" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="400" fill="#243237" text-anchor="middle">75%</text>
+<line x1="895.0" y1="155" x2="895.0" y2="619" stroke="#CBD3D2" stroke-width="2.4496006944444444"/>
+<text x="895.0" y="651" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="400" fill="#243237" text-anchor="middle">100%</text>
+<text x="44" y="228" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="41.420520833333335" font-weight="700" fill="#243237" text-anchor="start">WoC</text>
+<text x="44" y="269" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="400" fill="#336C75" text-anchor="start">n=125</text>
+<rect x="245" y="204" width="301.6" height="27" fill="#336C75" stroke="#FFFFFF" stroke-width="1.7815277777777778"/>
+<rect x="546.6" y="204" width="78.0" height="27" fill="#FCF5ED" stroke="#FFFFFF" stroke-width="1.7815277777777778"/>
+<rect x="624.6" y="204" width="270.4" height="27" fill="#B97642" stroke="#FFFFFF" stroke-width="1.7815277777777778"/>
+<text x="353" y="276" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="700" fill="#336C75" text-anchor="middle">58</text>
+<text x="461" y="276" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="400" fill="#CBD3D2" text-anchor="middle">/</text>
+<text x="570" y="276" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="700" fill="#775A42" text-anchor="middle">15</text>
+<text x="678" y="276" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="400" fill="#CBD3D2" text-anchor="middle">/</text>
+<text x="787" y="276" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="700" fill="#B97642" text-anchor="middle">52</text>
+<text x="44" y="371" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="41.420520833333335" font-weight="700" fill="#243237" text-anchor="start">DP</text>
+<text x="44" y="412" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="400" fill="#336C75" text-anchor="start">n=183</text>
+<rect x="245" y="347" width="578.9617486338798" height="27" fill="#336C75" stroke="#FFFFFF" stroke-width="1.7815277777777778"/>
+<rect x="823.9617486338798" y="347" width="28.415300546448087" height="27" fill="#FCF5ED" stroke="#FFFFFF" stroke-width="1.7815277777777778"/>
+<rect x="852.3770491803278" y="347" width="42.622950819672134" height="27" fill="#B97642" stroke="#FFFFFF" stroke-width="1.7815277777777778"/>
+<text x="353" y="419" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="700" fill="#336C75" text-anchor="middle">163</text>
+<text x="461" y="419" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="400" fill="#CBD3D2" text-anchor="middle">/</text>
+<text x="570" y="419" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="700" fill="#775A42" text-anchor="middle">8</text>
+<text x="678" y="419" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="400" fill="#CBD3D2" text-anchor="middle">/</text>
+<text x="787" y="419" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="700" fill="#B97642" text-anchor="middle">12</text>
+<text x="44" y="514" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="41.420520833333335" font-weight="700" fill="#243237" text-anchor="start">Full</text>
+<text x="44" y="555" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="400" fill="#336C75" text-anchor="start">n=140</text>
+<rect x="245" y="490" width="612.8571428571429" height="27" fill="#336C75" stroke="#FFFFFF" stroke-width="1.7815277777777778"/>
+<rect x="857.8571428571429" y="490" width="13.928571428571429" height="27" fill="#FCF5ED" stroke="#FFFFFF" stroke-width="1.7815277777777778"/>
+<rect x="871.7857142857143" y="490" width="23.214285714285715" height="27" fill="#B97642" stroke="#FFFFFF" stroke-width="1.7815277777777778"/>
+<text x="353" y="562" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="700" fill="#336C75" text-anchor="middle">132</text>
+<text x="461" y="562" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="400" fill="#CBD3D2" text-anchor="middle">/</text>
+<text x="570" y="562" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="700" fill="#775A42" text-anchor="middle">3</text>
+<text x="678" y="562" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="400" fill="#CBD3D2" text-anchor="middle">/</text>
+<text x="787" y="562" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="700" fill="#B97642" text-anchor="middle">5</text>
+<text x="570.0" y="706" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="41.420520833333335" font-weight="400" fill="#243237" text-anchor="middle">在数值序列一致样本中的占比</text>
+<rect x="1043" y="93" width="32" height="27" fill="#B97642" stroke="#B97642" stroke-width="2.4496006944444444"/>
+<text x="1088" y="117" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="41.420520833333335" font-weight="400" fill="#243237" text-anchor="start">WoC</text>
+<rect x="1318" y="93" width="32" height="27" fill="#336C75" stroke="#336C75" stroke-width="2.4496006944444444"/>
+<text x="1363" y="117" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="41.420520833333335" font-weight="400" fill="#243237" text-anchor="start">Full</text>
+<line x1="1323.0" y1="155" x2="1323.0" y2="619" stroke="#CBD3D2" stroke-width="2.4496006944444444"/>
+<text x="1323.0" y="651" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="400" fill="#243237" text-anchor="middle">0</text>
+<line x1="1441.1818181818182" y1="155" x2="1441.1818181818182" y2="619" stroke="#CBD3D2" stroke-width="1.7815277777777778"/>
+<text x="1441.1818181818182" y="651" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="400" fill="#243237" text-anchor="middle">10</text>
+<line x1="1559.3636363636365" y1="155" x2="1559.3636363636365" y2="619" stroke="#CBD3D2" stroke-width="1.7815277777777778"/>
+<text x="1559.3636363636365" y="651" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="400" fill="#243237" text-anchor="middle">20</text>
+<line x1="1677.5454545454545" y1="155" x2="1677.5454545454545" y2="619" stroke="#CBD3D2" stroke-width="1.7815277777777778"/>
+<text x="1677.5454545454545" y="651" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="400" fill="#243237" text-anchor="middle">30</text>
+<line x1="1795.7272727272727" y1="155" x2="1795.7272727272727" y2="619" stroke="#CBD3D2" stroke-width="1.7815277777777778"/>
+<text x="1795.7272727272727" y="651" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="400" fill="#243237" text-anchor="middle">40</text>
+<line x1="1913.909090909091" y1="155" x2="1913.909090909091" y2="619" stroke="#CBD3D2" stroke-width="1.7815277777777778"/>
+<text x="1913.909090909091" y="651" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="400" fill="#243237" text-anchor="middle">50</text>
+<text x="1042" y="207" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="41.420520833333335" font-weight="400" fill="#243237" text-anchor="start">范围 (E5)</text>
+<rect x="1323" y="171" width="602.7272727272727" height="27" fill="#B97642" stroke="none" stroke-width="1"/>
+<text x="1935.7272727272727" y="197" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="700" fill="#B97642" text-anchor="start">51</text>
+<rect x="1323" y="202" width="23.636363636363637" height="27" fill="#336C75" stroke="none" stroke-width="1"/>
+<text x="1356.6363636363637" y="228" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="700" fill="#336C75" text-anchor="start">2</text>
+<text x="1042" y="271" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="41.420520833333335" font-weight="400" fill="#243237" text-anchor="start">新增 (E8)</text>
+<rect x="1323" y="235" width="260.0" height="27" fill="#B97642" stroke="none" stroke-width="1"/>
+<text x="1593.0" y="261" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="700" fill="#B97642" text-anchor="start">22</text>
+<rect x="1323" y="266" width="11.818181818181818" height="27" fill="#336C75" stroke="none" stroke-width="1"/>
+<text x="1344.8181818181818" y="292" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="700" fill="#336C75" text-anchor="start">1</text>
+<text x="1042" y="335" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="41.420520833333335" font-weight="400" fill="#243237" text-anchor="start">措辞强度 (E10)</text>
+<rect x="1323" y="299" width="260.0" height="27" fill="#B97642" stroke="none" stroke-width="1"/>
+<text x="1593.0" y="325" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="700" fill="#B97642" text-anchor="start">22</text>
+<rect x="1323" y="330" width="35.45454545454545" height="27" fill="#336C75" stroke="none" stroke-width="1"/>
+<text x="1368.4545454545455" y="356" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="700" fill="#336C75" text-anchor="start">3</text>
+<text x="1042" y="399" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="41.420520833333335" font-weight="400" fill="#243237" text-anchor="start">因果 (E6)</text>
+<rect x="1323" y="363" width="189.0909090909091" height="27" fill="#B97642" stroke="none" stroke-width="1"/>
+<text x="1522.090909090909" y="389" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="700" fill="#B97642" text-anchor="start">16</text>
+<rect x="1323" y="394" width="11.818181818181818" height="27" fill="#336C75" stroke="none" stroke-width="1"/>
+<text x="1344.8181818181818" y="420" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="700" fill="#336C75" text-anchor="start">1</text>
+<text x="1042" y="463" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="41.420520833333335" font-weight="400" fill="#243237" text-anchor="start">绑定 (E3)</text>
+<rect x="1323" y="427" width="153.63636363636363" height="27" fill="#B97642" stroke="none" stroke-width="1"/>
+<text x="1486.6363636363635" y="453" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="700" fill="#B97642" text-anchor="start">13</text>
+<rect x="1323" y="458" width="11.818181818181818" height="27" fill="#336C75" stroke="none" stroke-width="1"/>
+<text x="1344.8181818181818" y="484" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="700" fill="#336C75" text-anchor="start">1</text>
+<text x="1042" y="527" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="41.420520833333335" font-weight="400" fill="#243237" text-anchor="start">遗漏 (E9)</text>
+<rect x="1323" y="491" width="118.18181818181819" height="27" fill="#B97642" stroke="none" stroke-width="1"/>
+<text x="1451.1818181818182" y="517" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="700" fill="#B97642" text-anchor="start">10</text>
+<line x1="1323" y1="522" x2="1323" y2="549" stroke="#336C75" stroke-width="4.008437499999999"/>
+<text x="1333.0" y="548" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="700" fill="#336C75" text-anchor="start">0</text>
+<text x="1042" y="591" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="41.420520833333335" font-weight="400" fill="#243237" text-anchor="start">数值 (E1)</text>
+<rect x="1323" y="555" width="35.45454545454545" height="27" fill="#B97642" stroke="none" stroke-width="1"/>
+<text x="1368.4545454545455" y="581" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="700" fill="#B97642" text-anchor="start">3</text>
+<line x1="1323" y1="586" x2="1323" y2="613" stroke="#336C75" stroke-width="4.008437499999999"/>
+<text x="1333.0" y="612" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="37.85746527777778" font-weight="700" fill="#336C75" text-anchor="start">0</text>
+<text x="1648.0" y="706" font-family="Songti SC, Noto Serif CJK SC, PingFang SC, serif" font-size="41.420520833333335" font-weight="400" fill="#243237" text-anchor="middle">两位评判器均标记的草稿数</text>
+</svg>

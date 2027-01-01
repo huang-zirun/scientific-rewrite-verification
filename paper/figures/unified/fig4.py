@@ -1,7 +1,7 @@
 from pathlib import Path
 from aclfig_style import Fig, manifest
 D=Path(__file__).parent
-# Exact counts and seven settings: appendix tab:s2_natural_md, paragraph after; main tab:actions.
+# Exact threshold counts from full 4,962-score local cache audit, denominator 1,642 critic-unfaithful / 3,320 critic-faithful; main action counts from tab:actions.
 H=167
 L={
 'EN':dict(title='Verification analysis',a='(a) Candidate filtering',b='(b) Threshold sweep',c='(c) Net gains by action',cutoff='Threshold = 0.50',base='Stage 1 survivors',passed='Passed',rejected='Rejected',verdict='Critic verdicts (n=104)',unfaith='Unfaithful',faith='Faithful',recall='Unfaithful recall',fpr='Faithful false rejection',rate='Rate (%)',sel='Selection only',retry='Retry or swap',fall='Any fallback',obs='Full − MaxH (cross-wave)',total='Total: +39'),
@@ -47,17 +47,19 @@ for lang,l in L.items():
   f.text(x0-3,y+2.8,t,'tick',anchor='end')
  f.line(x0,yt,x0,yb,'axis')
  th=['0.50','0.80','0.90','0.95','0.98','0.985','0.99']
- rec=[4.3,5.4,6.6,7.8,11.4,14.5,43.4]
- false=[1.0,1.2,1.5,1.6,3.0,3.9,24.5]
+ rc=[71,88,108,128,187,238,714]
+ fc=[33,42,49,53,98,130,811]
+ rec=[100*k/1642 for k in rc]
+ false=[100*k/3320 for k in fc]
  xx=[x0+1+(x1-x0-2)*i/6 for i in range(7)]
  for x,t in zip(xx,th):
   f.line(x,yb,x,yb+2,'axis')
-  # Complete threshold series shown; equivalent decimal labels omit initial zero.
+  # Complete threshold series, shown as ordered discrete settings.
   f.text(x,yb+12,t,'tick',anchor='middle')
  f.poly(list(zip(xx,map(yy,rec))),'amber')
  f.poly(list(zip(xx,map(yy,false))),'teal',True)
- for x,t,r,v in zip(xx,th,rec,false):
-  f.group(threshold=t,recall=r,false_rejection=v)
+ for x,t,r,v,nr,nf in zip(xx,th,rec,false,rc,fc):
+  f.group(threshold=t,recall=r,false_rejection=v,recall_count=nr,false_rejection_count=nf,unfaithful_denominator=1642,faithful_denominator=3320)
   f.dot(x,yy(r),1.9,'amber')
   f.dot(x,yy(v),1.9,'teal','square')
   f.end()

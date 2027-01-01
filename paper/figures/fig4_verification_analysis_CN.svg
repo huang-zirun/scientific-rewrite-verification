@@ -73,35 +73,35 @@
 <text x="270.833" y="149" class="tick" text-anchor="middle">0.985</text>
 <line x1="293" y1="137" x2="293" y2="139" class="axis"/>
 <text x="293" y="149" class="tick" text-anchor="middle">0.99</text>
-<polyline points="160,129.69 182.167,127.82 204.333,125.78 226.5,123.74 248.667,117.62 270.833,112.35 293,63.22" fill="none" stroke="#B97642" class="mark"/>
-<polyline points="160,135.3 182.167,134.96 204.333,134.45 226.5,134.28 248.667,131.9 270.833,130.37 293,95.35" fill="none" stroke="#336C75" class="mark" stroke-dasharray="3 2"/>
-<g data-threshold="0.50" data-recall="4.3" data-false_rejection="1.0">
-<circle cx="160" cy="129.69" r="1.9" fill="#B97642" class="point"/>
-<rect x="158.1" y="133.4" width="3.8" height="3.8" fill="#336C75" class="point"/>
+<polyline points="160,129.649 182.167,127.889 204.333,125.819 226.5,123.748 248.667,117.639 270.833,112.359 293,63.078" fill="none" stroke="#B97642" class="mark"/>
+<polyline points="160,135.31 182.167,134.849 204.333,134.491 226.5,134.286 248.667,131.982 270.833,130.343 293,95.473" fill="none" stroke="#336C75" class="mark" stroke-dasharray="3 2"/>
+<g data-threshold="0.50" data-recall="4.323995127892814" data-false_rejection="0.9939759036144579" data-recall_count="71" data-false_rejection_count="33" data-unfaithful_denominator="1642" data-faithful_denominator="3320">
+<circle cx="160" cy="129.649" r="1.9" fill="#B97642" class="point"/>
+<rect x="158.1" y="133.41" width="3.8" height="3.8" fill="#336C75" class="point"/>
 </g>
-<g data-threshold="0.80" data-recall="5.4" data-false_rejection="1.2">
-<circle cx="182.167" cy="127.82" r="1.9" fill="#B97642" class="point"/>
-<rect x="180.267" y="133.06" width="3.8" height="3.8" fill="#336C75" class="point"/>
+<g data-threshold="0.80" data-recall="5.35931790499391" data-false_rejection="1.2650602409638554" data-recall_count="88" data-false_rejection_count="42" data-unfaithful_denominator="1642" data-faithful_denominator="3320">
+<circle cx="182.167" cy="127.889" r="1.9" fill="#B97642" class="point"/>
+<rect x="180.267" y="132.949" width="3.8" height="3.8" fill="#336C75" class="point"/>
 </g>
-<g data-threshold="0.90" data-recall="6.6" data-false_rejection="1.5">
-<circle cx="204.333" cy="125.78" r="1.9" fill="#B97642" class="point"/>
-<rect x="202.433" y="132.55" width="3.8" height="3.8" fill="#336C75" class="point"/>
+<g data-threshold="0.90" data-recall="6.577344701583435" data-false_rejection="1.4759036144578312" data-recall_count="108" data-false_rejection_count="49" data-unfaithful_denominator="1642" data-faithful_denominator="3320">
+<circle cx="204.333" cy="125.819" r="1.9" fill="#B97642" class="point"/>
+<rect x="202.433" y="132.591" width="3.8" height="3.8" fill="#336C75" class="point"/>
 </g>
-<g data-threshold="0.95" data-recall="7.8" data-false_rejection="1.6">
-<circle cx="226.5" cy="123.74" r="1.9" fill="#B97642" class="point"/>
-<rect x="224.6" y="132.38" width="3.8" height="3.8" fill="#336C75" class="point"/>
+<g data-threshold="0.95" data-recall="7.79537149817296" data-false_rejection="1.5963855421686748" data-recall_count="128" data-false_rejection_count="53" data-unfaithful_denominator="1642" data-faithful_denominator="3320">
+<circle cx="226.5" cy="123.748" r="1.9" fill="#B97642" class="point"/>
+<rect x="224.6" y="132.386" width="3.8" height="3.8" fill="#336C75" class="point"/>
 </g>
-<g data-threshold="0.98" data-recall="11.4" data-false_rejection="3.0">
-<circle cx="248.667" cy="117.62" r="1.9" fill="#B97642" class="point"/>
-<rect x="246.767" y="130" width="3.8" height="3.8" fill="#336C75" class="point"/>
+<g data-threshold="0.98" data-recall="11.38855054811206" data-false_rejection="2.9518072289156625" data-recall_count="187" data-false_rejection_count="98" data-unfaithful_denominator="1642" data-faithful_denominator="3320">
+<circle cx="248.667" cy="117.639" r="1.9" fill="#B97642" class="point"/>
+<rect x="246.767" y="130.082" width="3.8" height="3.8" fill="#336C75" class="point"/>
 </g>
-<g data-threshold="0.985" data-recall="14.5" data-false_rejection="3.9">
-<circle cx="270.833" cy="112.35" r="1.9" fill="#B97642" class="point"/>
-<rect x="268.933" y="128.47" width="3.8" height="3.8" fill="#336C75" class="point"/>
+<g data-threshold="0.985" data-recall="14.494518879415347" data-false_rejection="3.9156626506024095" data-recall_count="238" data-false_rejection_count="130" data-unfaithful_denominator="1642" data-faithful_denominator="3320">
+<circle cx="270.833" cy="112.359" r="1.9" fill="#B97642" class="point"/>
+<rect x="268.933" y="128.443" width="3.8" height="3.8" fill="#336C75" class="point"/>
 </g>
-<g data-threshold="0.99" data-recall="43.4" data-false_rejection="24.5">
-<circle cx="293" cy="63.22" r="1.9" fill="#B97642" class="point"/>
-<rect x="291.1" y="93.45" width="3.8" height="3.8" fill="#336C75" class="point"/>
+<g data-threshold="0.99" data-recall="43.48355663824604" data-false_rejection="24.427710843373493" data-recall_count="714" data-false_rejection_count="811" data-unfaithful_denominator="1642" data-faithful_denominator="3320">
+<circle cx="293" cy="63.078" r="1.9" fill="#B97642" class="point"/>
+<rect x="291.1" y="93.573" width="3.8" height="3.8" fill="#336C75" class="point"/>
 </g>
 <text x="226.5" y="162" class="small" text-anchor="middle">阈值</text>
 <text x="312" y="29" class="small muted" text-anchor="start">Full − MaxH（跨轮次）</text>

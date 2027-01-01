@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="570" viewBox="0 0 800 570" role="img" aria-label="Same odds ratio, different scope">
+<title>Change in scope of a quantitative claim during rewriting</title>
+<defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L5,3 L0,6" fill="none" stroke="#336C75" stroke-width="1.1"/></marker></defs>
+<rect x="0" y="0" width="800" height="570" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<g id="source"><rect x="18" y="14" width="7" height="26" fill="#336C75" stroke="none" stroke-width="0"/>
+<text x="36" y="37" fill="#243237" font-family="Liberation Serif, Times New Roman, serif" font-size="30" font-weight="700">Source draft</text>
+<text x="36" y="73" fill="#243237" font-family="Liberation Serif, Times New Roman, serif" font-size="25">Across both univariate and multivariable</text>
+<text x="36" y="101" fill="#243237" font-family="Liberation Serif, Times New Roman, serif" font-size="25">specifications, the odds ratio […] was 0.86.</text>
+<line x1="275" y1="183" x2="404" y2="146" stroke="#336C75" stroke-width="2.8" stroke-linecap="round"/>
+<line x1="275" y1="183" x2="404" y2="216" stroke="#336C75" stroke-width="2.8" stroke-linecap="round"/>
+<rect x="100" y="156" width="175" height="54" fill="#E6F0EF" stroke="#336C75" stroke-width="1.8"/>
+<text x="187.5" y="191" fill="#243237" font-family="Liberation Serif, Times New Roman, serif" font-size="26" text-anchor="middle">OR = 0.86</text>
+<rect x="404" y="120" width="369" height="52" fill="#E6F0EF" stroke="#336C75" stroke-width="1.8"/>
+<text x="418" y="154" fill="#243237" font-family="Liberation Serif, Times New Roman, serif" font-size="24">Univariate</text>
+<line x1="632" y1="146" x2="716" y2="146" stroke="#336C75" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow)"/>
+<circle cx="619" cy="146" r="12.5" fill="#E6F0EF" stroke="#336C75" stroke-width="1.8"/><text x="619" y="151.5" fill="#243237" font-family="Liberation Serif, serif" font-size="17" font-style="italic" text-anchor="middle">x</text>
+<circle cx="731" cy="146" r="12.5" fill="#E6F0EF" stroke="#336C75" stroke-width="1.8"/><text x="731" y="151.5" fill="#243237" font-family="Liberation Serif, serif" font-size="17" font-style="italic" text-anchor="middle">y</text>
+<rect x="404" y="184" width="369" height="64" fill="#E6F0EF" stroke="#336C75" stroke-width="1.8"/>
+<text x="418" y="224" fill="#243237" font-family="Liberation Serif, Times New Roman, serif" font-size="24">Multivariable</text>
+<line x1="633" y1="199" x2="716" y2="214" stroke="#336C75" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow)"/>
+<line x1="633" y1="226" x2="716" y2="216" stroke="#336C75" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow)"/>
+<circle cx="620" cy="199" r="12.5" fill="#E6F0EF" stroke="#336C75" stroke-width="1.8"/><text x="620" y="204.5" fill="#243237" font-family="Liberation Serif, serif" font-size="17" font-style="italic" text-anchor="middle">x₁</text>
+<circle cx="620" cy="226" r="12.5" fill="#E6F0EF" stroke="#336C75" stroke-width="1.8"/><text x="620" y="231.5" fill="#243237" font-family="Liberation Serif, serif" font-size="17" font-style="italic" text-anchor="middle">x₂</text>
+<circle cx="731" cy="215" r="12.5" fill="#E6F0EF" stroke="#336C75" stroke-width="1.8"/><text x="731" y="220.5" fill="#243237" font-family="Liberation Serif, serif" font-size="17" font-style="italic" text-anchor="middle">y</text>
+<text x="620" y="246" fill="#336C75" font-family="Liberation Serif, serif" font-size="17" text-anchor="middle">⋯</text></g>
+<line x1="16" y1="264" x2="784" y2="264" stroke="#CBD3D2" stroke-width="1.4" stroke-linecap="round"/>
+<g id="rewrite"><rect x="18" y="287" width="7" height="26" fill="#B97642" stroke="none" stroke-width="0"/>
+<text x="36" y="310" fill="#243237" font-family="Liberation Serif, Times New Roman, serif" font-size="30" font-weight="700">Rewrite without critic</text>
+<text x="36" y="346" fill="#243237" font-family="Liberation Serif, Times New Roman, serif" font-size="25">in both the univariate (odds ratio […] = 0.86 […])</text>
+<text x="36" y="374" fill="#243237" font-family="Liberation Serif, Times New Roman, serif" font-size="25">and multivariable models.</text>
+<line x1="275" y1="456" x2="404" y2="419" stroke="#336C75" stroke-width="2.8" stroke-linecap="round"/>
+<line x1="275" y1="456" x2="328" y2="469.1162790697674" stroke="#B97642" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="7 6"/>
+<line x1="348" y1="475.1162790697674" x2="404" y2="489" stroke="#B97642" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="7 6"/>
+<line x1="333" y1="467.1162790697674" x2="343" y2="477.1162790697674" stroke="#B97642" stroke-width="3.8" stroke-linecap="round"/>
+<line x1="333" y1="477.1162790697674" x2="343" y2="467.1162790697674" stroke="#B97642" stroke-width="3.8" stroke-linecap="round"/>
+<rect x="100" y="429" width="175" height="54" fill="#E6F0EF" stroke="#336C75" stroke-width="1.8"/>
+<text x="187.5" y="464" fill="#243237" font-family="Liberation Serif, Times New Roman, serif" font-size="26" text-anchor="middle">OR = 0.86</text>
+<rect x="404" y="393" width="369" height="52" fill="#E6F0EF" stroke="#336C75" stroke-width="1.8"/>
+<text x="418" y="427" fill="#243237" font-family="Liberation Serif, Times New Roman, serif" font-size="24">Univariate</text>
+<line x1="632" y1="419" x2="716" y2="419" stroke="#336C75" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow)"/>
+<circle cx="619" cy="419" r="12.5" fill="#E6F0EF" stroke="#336C75" stroke-width="1.8"/><text x="619" y="424.5" fill="#243237" font-family="Liberation Serif, serif" font-size="17" font-style="italic" text-anchor="middle">x</text>
+<circle cx="731" cy="419" r="12.5" fill="#E6F0EF" stroke="#336C75" stroke-width="1.8"/><text x="731" y="424.5" fill="#243237" font-family="Liberation Serif, serif" font-size="17" font-style="italic" text-anchor="middle">y</text>
+<rect x="404" y="457" width="369" height="64" fill="#E6F0EF" stroke="#336C75" stroke-width="1.8"/>
+<text x="418" y="497" fill="#243237" font-family="Liberation Serif, Times New Roman, serif" font-size="24">Multivariable</text>
+<line x1="633" y1="472" x2="716" y2="487" stroke="#336C75" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow)"/>
+<line x1="633" y1="499" x2="716" y2="489" stroke="#336C75" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow)"/>
+<circle cx="620" cy="472" r="12.5" fill="#E6F0EF" stroke="#336C75" stroke-width="1.8"/><text x="620" y="477.5" fill="#243237" font-family="Liberation Serif, serif" font-size="17" font-style="italic" text-anchor="middle">x₁</text>
+<circle cx="620" cy="499" r="12.5" fill="#E6F0EF" stroke="#336C75" stroke-width="1.8"/><text x="620" y="504.5" fill="#243237" font-family="Liberation Serif, serif" font-size="17" font-style="italic" text-anchor="middle">x₂</text>
+<circle cx="731" cy="488" r="12.5" fill="#E6F0EF" stroke="#336C75" stroke-width="1.8"/><text x="731" y="493.5" fill="#243237" font-family="Liberation Serif, serif" font-size="17" font-style="italic" text-anchor="middle">y</text>
+<text x="620" y="519" fill="#336C75" font-family="Liberation Serif, serif" font-size="17" text-anchor="middle">⋯</text></g>
+<g id="judgment"><line x1="30" y1="541" x2="41" y2="552" stroke="#B97642" stroke-width="3.5" stroke-linecap="round"/><line x1="30" y1="552" x2="41" y2="541" stroke="#B97642" stroke-width="3.5" stroke-linecap="round"/><text x="55" y="555" fill="#243237" font-family="Liberation Serif, Times New Roman, serif" font-size="24">Both judges: not faithful.</text></g>
+</svg>

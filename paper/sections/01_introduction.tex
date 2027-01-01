@@ -2,23 +2,14 @@
 \label{sec:intro}
 \begin{figure}[!b]
 \centering
-\begin{minipage}{.98\linewidth}
-\raggedright\color[HTML]{223343}
-\hrule height .8pt\medskip
-{\bfseries Machine draft (Methods)}\par
-A significant association of NNMT expression with survival or CP of human cancers \textcolor[HTML]{235D7E}{\emph{was indicated by}} \mbox{P < 0.05} in the \mbox{Z test}.\par
-\medskip\hrule\medskip
-{\bfseries Verified rewrite}\par
-The Z test \textcolor[HTML]{994522}{\emph{indicated that}} NNMT expression was significantly associated with survival or CP of human cancers (\mbox{P < 0.05}).\par
-\medskip\hrule height .8pt
-\end{minipage}
-\caption{Both model judges read the draft as specifying a criterion and the rewrite as reporting a finding. The draft could also describe a result. All eleven numerical expressions in the paragraph remain in order.}
+\includegraphics[width=\linewidth]{figures/fig1_claim_scope.pdf}
+\caption{The draft reports the same odds ratio for both models. Both judges read the rewrite without a critic as associating the estimate with the univariate model alone. The model diagrams illustrate predictor inputs rather than causal effects (Table~\ref{tab:qual_cases}).}
 \label{fig:rule}
 \end{figure}
 
 Recent advances in language models have made automatic revision of scientific manuscripts more practical~\citep{saha-feizi-2025-almost}. Scientific text rewriting aims to improve the writing while preserving the claims made in the source.
 
-Previous work has used numerical checks and semantic verification to reduce factual errors~\citep{zhao-etal-2020-reducing,falke-etal-2019-ranking}. However, the same numerical value may refer to a different group after revision. One clinical draft reports an odds ratio of 0.86 for both univariate and multivariable models. One candidate keeps 0.86 but places the estimate only in the description of the univariate model. Both judges rated the candidate as unfaithful (Table~\ref{tab:qual_cases}). Figure~\ref{fig:rule} shows a related example after full verification. Numerical matching and text similarity~\citep{zhang2020bertscore} alone cannot establish claim preservation.
+Previous work has used numerical checks and semantic verification to reduce factual errors~\citep{zhao-etal-2020-reducing,falke-etal-2019-ranking}. However, the same numerical value may refer to a different group after revision. Figure~\ref{fig:rule} shows a clinical draft reporting an odds ratio of 0.86 for both models. The rewrite without a critic keeps 0.86 but attaches the estimate to the univariate model alone. Both judges rated the rewrite as unfaithful (Table~\ref{tab:qual_cases}). Numerical matching and text similarity~\citep{zhang2020bertscore} alone cannot establish claim preservation.
 
 We study claim preservation by separating candidate generation from verification. A generator adapted for scientific text rewriting proposes revisions. Rules check numbers, signs, and references, bidirectional entailment checks sentence meaning, and a critic assesses candidates and paragraph coherence. The verifier selects a candidate, requests alternatives, or keeps the source sentence without writing corrections. We record each verification decision.
 

@@ -1,16 +1,28 @@
 \section{Related Work}
 \label{sec:related}
 
-Previous studies distinguish edits that improve language from edits that change meaning~\citep{du-etal-2022-understanding}. Research on factual verification and rewriting evaluation provides methods for assessing content preservation and writing quality.
+Research on scientific text rewriting draws on studies of human revision, factual verification, and rewriting evaluation.
+These lines of work offer complementary perspectives on preserving scientific claims and improving scientific expression.
 
 \subsection{Scientific Text Rewriting}
 
-\citet{jiang-etal-2022-arxivedits} study the revision process in scientific writing across different versions of research papers. Revisions in scientific writing can change the scope and certainty of a claim as well as the wording. Previous studies examine uncertainty in science communication and overgeneralization in generated scientific summaries~\citep{pei-jurgens-2021-measuring,peters2025generalization}. Recent work examines how rewriting affects qualifications and evidential relations in scientific claims~\citep{centonze-2026-beyond}. We focus on quantitative scientific claims and examine how rewriting preserves six properties of the original claims.
+Studies of human revision distinguish changes in wording from changes in meaning and analyze how researchers revise scientific manuscripts~\citep{du-etal-2022-understanding,jiang-etal-2022-arxivedits}.
+The meaning of a scientific claim also includes the certainty and scope of a finding, which may change during reformulation~\citep{pei-jurgens-2021-measuring,peters2025generalization}.
+Recent work therefore distinguishes shifts in the epistemic and argumentative properties of scientific claims from changes in wording~\citep{centonze-2026-beyond}.
+We focus on quantitative scientific claims and examine whether revisions preserve both the values and their associated entities, comparisons, and qualifications.
 
 \subsection{Factual Verification}
 
-Previous work on abstractive summarization uses textual entailment and quantity checks to rank candidate summaries~\citep{falke-etal-2019-ranking,zhao-etal-2020-reducing}. Subsequent work checks whether individual claims in generated text are supported by a source document~\citep{tang-etal-2024-minicheck}. Other approaches use retrieved evidence or model feedback to revise generated text~\citep{gao-etal-2023-rarr,madaan2023selfrefine,gou2024critic}. We separate generation from verification, allowing the verifier to select a candidate, request alternatives, or retain the source sentence. Recording each verification decision allows us to examine the relationship between verification and claim preservation.
+Factual errors in generated text have motivated methods that rank candidate summaries using textual entailment or support for quantity expressions~\citep{falke-etal-2019-ranking,zhao-etal-2020-reducing}.
+However, models trained on NLI datasets do not necessarily transfer well to evaluating the correctness of generated summaries~\citep{falke-etal-2019-ranking}.
+Subsequent work checks whether generated claims are supported by source documents~\citep{tang-etal-2024-minicheck}, or revises generated text using retrieved evidence and feedback~\citep{gao-etal-2023-rarr,madaan2023selfrefine,gou2024critic}.
+In scientific text rewriting, determining which candidates are acceptable and deciding which expressions to retain are related but distinct decisions.
+We use verification records to examine how these decisions relate to claim preservation.
 
 \subsection{Rewriting Evaluation}
 
-Research on text style transfer evaluates content preservation and naturalness separately~\citep{mir-etal-2019-evaluating}. Research on text simplification also uses reading comprehension to evaluate meaning preservation~\citep{agrawal-carpuat-2024-text}. We assess the writing quality of each draft and revision separately, and compare each pair to evaluate claim preservation. Previous studies show that text polishing and the writer's language background can affect the decisions of generated text detectors~\citep{saha-feizi-2025-almost,liang2023gpt}. We therefore examine detector responses separately from claim preservation and writing quality.
+Research on text style transfer assesses changes in style, content preservation, and naturalness, and examines trade-offs among these aspects~\citep{mir-etal-2019-evaluating}.
+Research on text simplification uses reading comprehension to examine meaning preservation in context~\citep{agrawal-carpuat-2024-text}.
+For scientific manuscripts, the writing quality of the original draft also matters.
+A fluent revision may not represent an improvement if the source is already clear.
+We therefore compare writing quality before and after revision, while separately examining whether claims are preserved and how much the wording changes.

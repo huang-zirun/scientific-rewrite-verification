@@ -1,8 +1,12 @@
 \section{Method}
 \label{sec:method}
-Section~\ref{sec:invariants} distinguishes claim preservation from writing quality in scientific text rewriting. Following this distinction, we develop a framework that separates generation from verification, as shown in Figure~\ref{fig:pipeline}.
+To examine how verification decisions relate to revision outcomes, we separate candidate generation, verification, and selection, as shown in Figure~\ref{fig:pipeline}.
 
-Given a paragraph to revise, the generator produces several candidates for each sentence unit. The verifier checks claim properties, sentence meaning, and writing quality in sequence. Candidates that pass verification are selected and assembled into a paragraph, which is then reviewed for coherence. When no suitable candidate is available, the framework can request new candidates or retain the source text.
+The generator provides alternative expressions for each sentence unit. The verifier checks directly observable claim properties, sentence meaning, and the quality of candidate expressions in sequence.
+
+Candidate filtering determines which expressions are acceptable, while the selection rule determines which expression is used.
+
+When no suitable candidate is available, the generator can sample further alternatives. The assembled paragraph is then reviewed for coherence, with alternative candidates substituted or source text retained when necessary.
 
 \subsection{Candidate Generation}
 \label{sec:rewriter}
@@ -51,7 +55,9 @@ Revising scientific prose generally requires preserving numerical expressions, s
 
 For a source unit $s_m$ and a candidate $c$, we define a function $I_{\mathrm{inv}}(s_m,c)$ for checking claim properties. The rules compare numerical expressions, signs, significance markers, references, and mathematical expressions. They also check selected markers of units, scope, negation, and relation direction.
 
-We normalize equivalent symbol forms and compare citation and document identifiers separately from numerical values. We also check candidate length and edit rate to select candidates containing actual revisions of suitable length. The ratio of candidate length to source length must lie between 0.70 and 1.32, with a masked edit rate $R$ of at least 0.08.
+We normalize equivalent symbol forms and compare citation and document identifiers separately from numerical values. The candidate filter combines checks of claim properties with requirements on length and the minimum extent of editing. The latter requirements determine eligibility for revision rather than claim preservation.
+
+The ratio of candidate length to source length must lie between 0.70 and 1.32, with a masked edit rate $R$ of at least 0.08.
 
 We denote the candidate filter containing these conditions by $I_{\mathrm{cand}}$. The set of candidates passing Stage~1 is
 \begin{equation}
@@ -121,11 +127,13 @@ C_m^{(3)}=\{c\in C_m^{(2)}\mid\quad &J_f(s_m,c)=1,\\
 &J_u(s_m,c)=1\}.
 \end{aligned}
 \end{equation}
-Candidates that satisfy both criteria may differ in how much the wording has changed. To favor more substantial revisions, we use the masked edit rate $R$ defined in Section~\ref{sec:invariants}.
+Candidates that satisfy both faithfulness and usability criteria can differ in edit extent. Among these candidates, full verification favors the expression with the largest masked edit rate $R$ defined in Section~\ref{sec:invariants}.
 \begin{equation}
 \hat{s}_m=
 \underset{c\in C_m^{(3)}}{\arg\max}\ R(s_m,c).
 \end{equation}
+This selection rule allows us to examine more extensive revisions among candidates that meet the verification criteria, without treating edit extent as a measure of writing quality.
+
 When no candidate meets the criteria, the generator samples another batch at lower temperatures, followed by rule, entailment, and sentence checks. If no candidate qualifies after the retry, we retain the source unit $s_m$.
 
 Selection at the sentence-unit level allows the framework to revise local expressions and retain the original content of other units when needed.
@@ -139,8 +147,10 @@ We assemble the selected units into a candidate paragraph in the original order:
 \end{equation}
 The same critic compares the source and candidate paragraphs, checking references, terminology, coherence, and consistency between sentences. For a unit flagged by the critic, we try an alternative candidate that has passed sentence review and check the paragraph again. If no suitable alternative is available, we restore the corresponding source unit.
 
+Paragraph review can check and substitute local expressions, but the alternatives remain limited to candidates supplied by the generator.
+
 Finally, we apply the claim rules to the assembled paragraph to ensure that the final selection satisfies the specified checks. If the paragraph fails the checks, we restore source units in their original order until the paragraph passes. The original paragraph is retained if necessary.
 
 Throughout rewriting, the generator produces all new text. The verifier filters candidates, requests new alternatives, and retains source text. Each sentence unit in the final paragraph can therefore be traced to a generated candidate or the original text.
 
-We record candidate filtering, resampling, candidate substitution, and source restoration. In the following experiments, we examine how these operations relate to claim preservation and writing quality.
+We record candidate filtering, resampling, candidate substitution, and source restoration. Editorial gain is assessed by comparing the source with the completed revision. In the following experiments, we examine how these operations relate to claim preservation, edit extent, and editorial gain.

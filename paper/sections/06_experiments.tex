@@ -15,7 +15,7 @@ Each paper provides a paragraph containing quantitative claims, from which we co
 Drafts in scientific writing may result from polishing existing text or developing new prose from research materials. We construct experimental inputs in two ways.
 DeepSeek-V4.1-Flash produces 120 drafts by polishing the original passages. DeepSeek-V4.1-Flash and Gemini-3.8-Flash-Low generate the other 120 drafts from outlines. The recorded generation endpoints are reported in Appendix~\ref{app:repro}.
 All policies revise the same 240 drafts, allowing paired comparisons on individual texts.
-The original 240 passages are used separately to evaluate authorship detectors. Test papers are disjoint from the papers used to train, develop, or calibrate the generator, entailment model, and detectors.
+Test papers are disjoint from the papers used to train, develop, or calibrate the generator and entailment model.
 
 \paragraph{Rewriting Policies.}
 To compare direct revision with staged verification, we use a direct polishing policy and four rewriting policies that share the same generator.
@@ -58,7 +58,7 @@ We use two-sided exact McNemar tests for paired comparisons and apply Holm corre
 \subsection{Claim Preservation}
 \label{sec:main_results}
 Scientific text revision first requires identifying what should be preserved. The meaning of a scientific claim depends on the numerical value together with its associated entity, comparison, and conditions.
-Figure~\ref{fig:rule} illustrates a change in this relation. Both the source and revised text contain the same odds ratio of 0.86, but the revision without the critic changes the model associated with the estimate.
+Figure~\ref{fig:rule} illustrates a change in this relation. Both the source and revised text contain the same odds ratio of 0.86, but both judges interpret the estimate in the revision without the critic as applying only to the univariate model.
 
 \begin{figure*}[!t]
 \centering
@@ -111,7 +111,7 @@ Candidate expressions that satisfy the same verification criteria can still diff
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig4_verification_analysis.pdf}
-\caption{\textbf{Candidate checks and verification actions.} Panel~(a) shows Stage~2 screening at a threshold of 0.50 and the critic's verdicts on rejected candidates. Panel~(b) shows recall and false rejection relative to critic verdicts at seven threshold settings. Panel~(c) shows net gain in faithful drafts over MaxH by Full's observed actions. The comparison is cross-wave and exploratory.}
+\caption{\textbf{Candidate checks and verification actions.} Panel~(a) shows Stage~2 screening at a threshold of 0.50 and the critic's verdicts on rejected candidates. Panel~(b) shows recall and false rejection relative to critic verdicts at seven discrete threshold settings, displayed at equal spacing. Panel~(c) shows net gain in faithful drafts over MaxH by Full's observed actions. The comparison is cross-wave and exploratory.}
 \label{fig:verification_actions}
 \end{figure*}
 

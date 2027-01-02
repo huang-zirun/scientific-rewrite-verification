@@ -80,6 +80,18 @@ Overall, 12.4\% of units trigger at least one retry, generating 4--13 candidates
 
 At a threshold of 0.50, the adapted verifier accepts 98.8\% of 749 valid revisions and rejects 98.7\% of 750 corruptions on the unidirectional validation task (Tables~\ref{tab:verifier_conv} and~\ref{tab:dev_cross}).
 The classifier initializes from MiniCheck-DeBERTa-v3-Large, freezing token embeddings and layers 0--15 while updating layers 16--23, relative attention layer norms, pooler, and classification head (102.4M trainable parameters).
+Given an ordered text pair $(u,v)$, the model predicts whether the first text entails the second. Let $\ell^\ast\in\{0,1\}$ denote the training label. We train the entailment model using cross-entropy with label smoothing:
+\begin{equation}
+\tilde q_\ell=(1-\epsilon)\mathbb I[\ell=\ell^\ast]+\frac{\epsilon}{2},
+\end{equation}
+\begin{equation}
+\label{eq:ent_loss}
+\mathcal L_{\mathrm{ent}}(\phi)
+=-\sum_{\ell\in\{0,1\}}\tilde q_\ell
+\log P_\phi(\ell\mid u,v).
+\end{equation}
+Here, $\phi$ denotes the trainable model parameters, and the label smoothing coefficient $\epsilon$ is set to 0.02.
+
 Training runs for 2 epochs with AdamW using differential learning rates ($1.5 \times 10^{-5}$ backbone, $4 \times 10^{-5}$ head), effective batch size 32 (batch 16 $\times$ grad\_accum 2), label smoothing 0.02, and max length 240 under cross-entropy loss (Eq.~\ref{eq:ent_loss}).
 On bidirectional threshold-calibration examples constructed from the same development paper pool (850 positive and 630 hard negative pairs under $\min(p_{\text{fwd}}, p_{\text{bwd}}) \ge 0.50$), the selected Step~788 checkpoint passes 98.4\% of valid development rewrites with 1.3\% hard-negative leakage.
 \paragraph{Generated candidates.}
@@ -603,6 +615,8 @@ Outline, Gemini source (50) & Unmodified input & 3.070 & 60.0 & 46.0 & 100.0 & 6
 \clearpage
 \section{Detector Sensitivity}
 \label{app:detectors}
+The original 240 source passages are used separately to evaluate authorship detectors. Detector training, development, and calibration papers are disjoint from the test papers. Authorship detectors respond to cues about text authorship, rather than directly assessing claim preservation or editorial quality. Adding an authorship criterion reverses the ranking of direct polishing and Full on faithful and publishable prose. A detector flag alone cannot establish academic misconduct. Detector thresholds are calibrated on development papers from arXiv; calibration may not transfer across archives.
+
 We train the Independent detector on paragraph pairs from 1,600 papers disjoint from the evaluation set. LongCat-2.5 generated the machine versions. We use 1,440 pairs for training and 160 for validation.
 The original Domain classifier uses the 3,521 training pairs, including 24 early LongCat-2.5-Preview pairs, while the Retrained classifier adds 720 critic-free rewrites from training papers.
 Alongside our seven trained encoder classifiers, namely independent RoBERTa-Large seeds 42, 101, and 202, DeBERTa-v3-Large, ModernBERT-Large~\citep{warner-etal-2025-smarter}, Retrained RoBERTa, and Domain RoBERTa, we evaluate five public zero-shot, adversarial, and academic detectors on the identical 240 machine drafts and 240 authentic human-source paragraphs, namely Binoculars~\citep{hans2024binoculars}, Fast-DetectGPT with Falcon-7B and GPT-2 XL scoring~\citep{bao2024fastdetectgpt}, RADAR-Vicuna-7B~\citep{hu2023radar}, and the public academic Desklib v1.01 classifier.
@@ -749,7 +763,27 @@ Within those 240 test papers, DeepSeek-V4.1-Flash generated the 120 polished mac
 Stage~2 verifier adaptation uses 12,580 training pairs (6,257 positive and 6,323 negative) and 1,499 validation pairs (749 positive and 750 negative) drawn exclusively from the disjoint training and development paper pools, sharing zero paper IDs with the 240 four-discipline evaluation papers or the 1,600 independent-detector papers.
 We set the lexical rules, ten error categories, and verifier and detector thresholds using development papers disjoint from the test set. We excluded an earlier 430-pair perturbation study because it included 36 papers from the present evaluation and 109 from an earlier economics test set.
 Base LoRA training and inference (MLX) and Stage~2 training ran on an Apple M5 Pro with 48 GB unified memory, while the expanded detector suite and Wave~2 detector caches ran on an Apple M4 with 24 GB unified memory.
-Base LoRA uses rank 128, alpha 128, dropout 0.05 across seven linear projections, with checkpoint selection by development perplexity.
+\paragraph{Generator Adaptation.}
+Adapters are applied across seven linear projections.
+For a pretrained weight matrix $W$, LoRA introduces two trainable low-rank matrices, $A$ and $B$.
+\begin{equation}
+W'=W+\frac{\alpha}{r}BA.
+\end{equation}
+During fine-tuning, we keep the original weights $W$ fixed and update the low-rank matrices. We apply adapters to the attention and feed-forward projections, using a rank of 128, a scaling parameter of 128, and a dropout rate of 0.05.
+
+During training, the model receives the draft $x$ and learns to generate the corresponding target text $y$. We compute the loss only over target tokens.
+\begin{equation}
+\label{eq:gen_loss}
+\begin{aligned}
+\mathcal L_{\mathrm{gen}}(\theta)=
+&-\frac{1}{\sum_{i\in\mathcal B}T_i}\\
+&\cdot\sum_{i\in\mathcal B}\sum_{t=1}^{T_i}
+\log P_\theta(y_{i,t}\mid x_i,y_{i,<t}).
+\end{aligned}
+\end{equation}
+Here, $\mathcal B$ denotes a training batch, $T_i$ is the number of target tokens in example $i$, and $\theta$ contains the trainable adapter parameters.
+
+We use AdamW with a learning rate of $5\times10^{-5}$ and an effective batch size of eight. We select the checkpoint according to perplexity on the development set.
 The decoding and filtering settings are word-count ratio $[0.70, 1.32]$, minimum masked edit rate $R_{\min}{=}0.08$, bidirectional entailment threshold $\tau_{\text{ent}}{=}0.50$, and critic-free ranking weight $\lambda{=}0.15$.
 Stage~2 training constructs negative examples through changes to values, comparison directions, qualifiers, entity roles, causal force and clause content, using both original and restructured sentences.
 Paired Direct polishing queries DeepSeek-V4.1-Flash (\texttt{deepseek-flash} endpoint) with thinking disabled in JSON mode at temperature $0.7$ in a single paragraph-level pass without sentence fallback (240 calls total, logging 116,067 prompt tokens, 59,703 completion tokens, and 990.0 seconds cumulative sequential API time or 4.13 seconds per draft).
@@ -871,7 +905,14 @@ We chose \texttt{ECON\_FIN\_0020\_H2L} to illustrate a disagreement between the 
 \FloatBarrier
 \section{Additional Results and Source Wording}
 \label{app:detail}
-The tables give the estimates behind Figure~\ref{fig:intervals}, the two clinical examples, and the error breakdown.
+The figure and tables report exploratory subgroup estimates, the two clinical examples, and the error breakdown.
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/paired_intervals.pdf}
+\caption{\textbf{Faithfulness differences by subgroup.} Points indicate paired differences in faithfulness (Full minus comparator), with 95\% paired bootstrap intervals. The MaxH comparison spans rating waves. Both panels are exploratory.}
+\label{fig:intervals}
+\end{figure*}
+
 \begin{table*}[!p]
 \centering
 \small

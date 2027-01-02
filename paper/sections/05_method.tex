@@ -26,28 +26,10 @@ The training set contains 3,521 pairs from 1,689 papers, including 2,194 paragra
 \paragraph{Model Adaptation.}
 Since each sentence unit requires multiple candidates, we use a relatively small language model for local fine-tuning and repeated sampling. We use Qwen3-4B-Base~\citep{yang2025qwen3} as the generator and learn the mapping from constructed drafts to the original scientific text through low-rank adaptation~\citep[LoRA,][]{hu2022lora}.
 
-For a pretrained weight matrix $W$, LoRA introduces two trainable low-rank matrices, $A$ and $B$.
-\begin{equation}
-W'=W+\frac{\alpha}{r}BA.
-\end{equation}
-During fine-tuning, we keep the original weights $W$ fixed and update the low-rank matrices. We apply adapters to the attention and feed-forward projections, using a rank of 128, a scaling parameter of 128, and a dropout rate of 0.05.
-
-During training, the model receives the draft $x$ and learns to generate the corresponding target text $y$. We compute the loss only over target tokens.
-\begin{equation}
-\label{eq:gen_loss}
-\begin{aligned}
-\mathcal L_{\mathrm{gen}}(\theta)=
-&-\frac{1}{\sum_{i\in\mathcal B}T_i}\\
-&\cdot\sum_{i\in\mathcal B}\sum_{t=1}^{T_i}
-\log P_\theta(y_{i,t}\mid x_i,y_{i,<t}).
-\end{aligned}
-\end{equation}
-Here, $\mathcal B$ denotes a training batch, $T_i$ is the number of target tokens in example $i$, and $\theta$ contains the trainable adapter parameters.
-
-We use AdamW with a learning rate of $5\times10^{-5}$ and an effective batch size of eight. We select the checkpoint according to perplexity on the development set.
+Training minimizes the loss on target tokens, with checkpoint selection by development perplexity. The training objective and hyperparameters are given in Appendix~\ref{app:repro}.
 
 \paragraph{Candidate Sampling.}
-At inference, we divide the input paragraph into sentence units $s_1,\ldots,s_M$. For each unit $s_m$, the generator samples four candidate revisions at different temperatures to form a candidate set $C_m$. The initial sampling temperatures are 0.35, 0.60, 0.75, and 0.88, with top-$p$ set to 0.92. Different sampling temperatures provide alternative expressions for the subsequent verification steps to compare.
+At inference, we divide the input paragraph into sentence units $s_1,\ldots,s_M$. For each unit $s_m$, the generator samples four candidate revisions at different temperatures to form a candidate set $C_m$. Different sampling temperatures provide alternative expressions for the subsequent verification steps to compare (Appendix~\ref{app:tier1}).
 
 \subsection{Rule Checks}
 \label{sec:tier1}
@@ -85,19 +67,7 @@ The entailment training set contains 12,580 text pairs, consisting of 6,257 posi
 \paragraph{Model Adaptation.}
 To build on pretrained language representations, we freeze the embeddings and the first 16 encoder layers. We fine-tune the remaining eight layers, the relevant normalization layers, and the classification head.
 
-Given an ordered text pair $(u,v)$, the model predicts whether the first text entails the second. Let $\ell^\ast\in\{0,1\}$ denote the training label. We train the entailment model using cross-entropy with label smoothing:
-\begin{equation}
-\tilde q_\ell=(1-\epsilon)\mathbb I[\ell=\ell^\ast]+\frac{\epsilon}{2},
-\end{equation}
-\begin{equation}
-\label{eq:ent_loss}
-\mathcal L_{\mathrm{ent}}(\phi)
-=-\sum_{\ell\in\{0,1\}}\tilde q_\ell
-\log P_\phi(\ell\mid u,v).
-\end{equation}
-Here, $\phi$ denotes the trainable model parameters, and the label smoothing coefficient $\epsilon$ is set to 0.02.
-
-We train the model for two epochs with an effective batch size of 32. The learning rates for the encoder and classification head are $1.5\times10^{-5}$ and $4\times10^{-5}$, respectively.
+We train the entailment model using cross-entropy with label smoothing; the objective and hyperparameters are given in Appendix~\ref{app:verifier_training}.
 
 \paragraph{Entailment Verification.}
 For a candidate $c$ that passes the rule checks, we compute forward and backward entailment probabilities:

@@ -127,12 +127,12 @@ C_m^{(3)}=\{c\in C_m^{(2)}\mid\quad &J_f(s_m,c)=1,\\
 &J_u(s_m,c)=1\}.
 \end{aligned}
 \end{equation}
-Candidates that satisfy both faithfulness and usability criteria can differ in edit extent. Among these candidates, full verification favors the expression with the largest masked edit rate $R$ defined in Section~\ref{sec:invariants}.
+Once candidates have passed sentence review, candidate selection can be based on a different aspect of revision. We use edit extent as the ranking criterion and select the candidate with the highest masked edit rate $R$ defined in Section~\ref{sec:invariants}.
 \begin{equation}
 \hat{s}_m=
 \underset{c\in C_m^{(3)}}{\arg\max}\ R(s_m,c).
 \end{equation}
-This selection rule allows us to examine more extensive revisions among candidates that meet the verification criteria, without treating edit extent as a measure of writing quality.
+This provides a distinct selection policy for comparison with ranking by entailment score.
 
 When no candidate meets the criteria, the generator samples another batch at lower temperatures, followed by rule, entailment, and sentence checks. If no candidate qualifies after the retry, we retain the source unit $s_m$.
 

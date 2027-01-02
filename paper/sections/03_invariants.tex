@@ -8,7 +8,7 @@
 \section{Problem Formulation}
 \label{sec:invariants}
 
-Given a draft paragraph from a scientific manuscript, the goal is to produce a clearer paragraph without changing the scientific claims. Let $x=(s_1,\ldots,s_M)$ denote the source paragraph of sentence units and $y$ denote the revision. We evaluate claim preservation by comparing the source and revised paragraphs, and assess the writing quality of each paragraph separately. Faithfulness concerns consistency with the claims in the source, rather than the scientific correctness of the source itself.
+Given a draft paragraph from a scientific manuscript, the goal of revision is to improve its expression while preserving scientific claims. Let $x=(s_1,\ldots,s_M)$ denote the source paragraph of sentence units and $y$ denote the revision. We evaluate revisions in terms of claim preservation, edit extent, and editorial gain. We evaluate claim preservation by comparing the source and revised paragraphs, and assess the writing quality of each paragraph separately. Faithfulness concerns consistency with the claims in the source, rather than the scientific correctness of the source itself.
 
 \subsection{Claim Preservation}
 A quantitative claim in a scientific paper reports a value together with the entity, comparison, and conditions associated with the value. Rewriting may directly change numerical values, units, or signs. Even when numerical values remain unchanged, revisions may alter the original comparison or scope of a claim. In Figure~\ref{fig:rule}, the odds ratio remains unchanged, but both judges interpret the revision as changing the model associated with the estimate.
@@ -25,10 +25,10 @@ Scientific claims may also rely on evidence from tables, figures, equations, and
 
 The first two properties can often be checked directly from numerical expressions. The third through fifth properties require an understanding of sentence meaning. Rules can check reference markers, but identifying which claim a reference supports requires context. We map the six properties to the ten error types used in our evaluation (Table~\ref{tab:relations}).
 
-Changes in numerical expressions are directly observable. We therefore first measure numerical agreement between the source and revision. We extract numerical expressions using a fixed pattern and compare multisets, including repeated occurrences. We also compare numerical sequences to check whether the order of the expressions is preserved. We apply both measures after rewriting. Even identical sequences can associate values with different entities. Numerical checks therefore need to be combined with checks of claim meaning and context.
+Changes in numerical expressions are directly observable. We therefore first measure numerical agreement between the source and revision. We extract numerical expressions using a fixed pattern and compare multisets, including repeated occurrences. We also compare numerical sequences to check whether the order of the expressions is preserved. We apply both measures after rewriting. Even identical sequences can associate values with different entities. Numerical agreement is only one aspect of claim preservation. A revision must also retain the scientific meaning associated with each value.
 
 \subsection{Writing Quality}
-A rewriting model can preserve claims by returning the source paragraph, but retaining the source also leaves existing writing problems unresolved. We therefore assess writing quality before and after revision to measure editorial gains.
+Preserving claims does not establish whether a revision improves the original expression. Retaining an unclear source paragraph preserves the claims but leaves the writing problem unresolved. We therefore compare the writing quality of the source and revised paragraphs to assess editorial gain, and measure edit extent separately.
 
 Quality ratings alone do not reveal how much a model changes the source. Some drafts require only minor edits, while extensive revisions may not improve writing quality. We therefore define the edit rate to distinguish policies that retain the original wording from those that make larger changes.
 
